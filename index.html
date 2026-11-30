@@ -192,7 +192,7 @@ dialog textarea{display:block;width:100%;margin:8px 0 12px;padding:11px;font:inh
 .hw.done .ck{background:var(--pk);box-shadow:inset 0 0 0 2px var(--pk);color:var(--deep)}
 .hw.done .ht{opacity:.5}
 .hw.done .tx{background-size:100% 1.5px}
-#days.sw{animation:sw .22s ease}
+#days.sh{animation:sw .22s ease}
 @keyframes sw{from{opacity:0;transform:translateX(var(--sx))}to{opacity:1;transform:none}}
 html[data-t=dark] .hw.has{color:#dad5d1}html[data-t=dark] .hw.has em{color:#cbc4bc}
 html[data-t=dark] .hw:not(.has){color:#7a797f;box-shadow:inset 0 0 0 1.5px #3b3c42}
@@ -267,7 +267,7 @@ html[data-t=dark] .bt.on{box-shadow:0 0 0 3px #cbc4bc}
 .mini{font-size:12px;padding:4px 12px;border-radius:14px;background:#ffffff80}
 html[data-t=dark] .mini{background:#2f3035}
 @media (prefers-reduced-motion:reduce){#add,.it.now::after,.zz{animation:none}#days.ent .it,#days.ent .free,#days.ent .prg{animation:none}}
-html[data-anim=low] #add,html[data-anim=low] .it.now,html[data-anim=low] .it.now::after,html[data-anim=low] .zz,html[data-anim=low] #days.ent .it,html[data-anim=low] #days.ent .free,html[data-anim=low] #days.ent .prg,html[data-anim=low] #days.sw,html[data-anim=low] #add.pop,html[data-anim=low] #strip.ent .dy,html[data-anim=low] dialog[open]{animation:none!important}
+html[data-anim=low] #add,html[data-anim=low] .it.now,html[data-anim=low] .it.now::after,html[data-anim=low] .zz,html[data-anim=low] #days.ent .it,html[data-anim=low] #days.ent .free,html[data-anim=low] #days.ent .prg,html[data-anim=low] #days.sh,html[data-anim=low] #add.pop,html[data-anim=low] #strip.ent .dy,html[data-anim=low] dialog[open]{animation:none!important}
 html[data-anim=off] *,html[data-anim=off] *::before,html[data-anim=off] *::after{animation:none!important;transition:none!important}
 /* настройки: строки и контролы */
 .sl{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mu);margin:8px 0}
@@ -496,7 +496,7 @@ async function refresh(){
   await hp;
   render();
 }
-const shift=(n,anim)=>{if(mode==='hw')return;sel=new Date(sel);sel.setDate(sel.getDate()+n);if(hsun&&sel.getDay()===0)sel.setDate(sel.getDate()+(n>0?1:-1));render();if(anim){const m=$('#days');m.classList.remove('sw');m.style.setProperty('--sx',(n>0?32:-32)+'px');void m.offsetWidth;m.classList.add('sw')}};
+const shift=(n,anim)=>{if(mode==='hw')return;sel=new Date(sel);sel.setDate(sel.getDate()+n);if(hsun&&sel.getDay()===0)sel.setDate(sel.getDate()+(n>0?1:-1));render();if(anim){const m=$('#days');m.classList.remove('sh');m.style.setProperty('--sx',(n>0?32:-32)+'px');void m.offsetWidth;m.classList.add('sh')}};
 let theme=load('theme','light');
 const effTheme=()=>tha==='auto'?((new Date().getHours()>=20||new Date().getHours()<8)?'dark':'light'):theme;
 function applyTheme(){const d=effTheme()==='dark';document.documentElement.dataset.t=d?'dark':'';$('meta[name=theme-color]').content=d?'#25262a':'#ffffff';$('meta[name=color-scheme]').content=d?'dark':'light';$('#th').textContent=d?'☀':'☾';applyLooks()}
