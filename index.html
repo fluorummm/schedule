@@ -43,7 +43,7 @@ main{padding:6px 12px;display:grid;gap:16px;max-width:640px;margin:auto}
 .it.lk .ty{color:#d4789d}.it.sm .ty{color:#d08a63}.it.pr .ty{color:#a98ea0}.it.lc .ty{color:#b39a6e}.it.uz .ty{color:#9a9a9a}.it.me .cc span{background:#fdecf2}
 .bd u{text-decoration:none;font-size:11px;color:#c4a25a;font-weight:400;background:#fcf1cf;border-radius:8px;padding:1px 8px;margin-left:4px}
 .mu,.free,#ft{color:var(--mu)}.mu{font-size:12px}
-.free{text-align:center;padding:22px;background:#fdfbfc;border-radius:22px}.free::before{content:"✦ "}.free::after{content:" ✦"}
+.free{display:flex;align-items:center;justify-content:center;gap:14px;padding:16px;background:#fdfbfc;border-radius:22px;font-size:17px;color:#c9a9b8}.free img{width:96px;height:72px;object-fit:cover;border-radius:20px;flex:none}
 .it.now{outline:2px solid #f3bdd2;outline-offset:-2px}
 .it.now::after{content:"сейчас ♡";position:absolute;top:-10px;right:14px;background:#f9d2e0;color:#c4698f;font-size:11px;font-weight:700;padding:1px 10px;border-radius:10px}
 .x{background:none;color:var(--mu);padding:0 6px}
@@ -117,7 +117,7 @@ function render(){
     st+=`<button class="dy${di===si?' on':''}${di===now?' td':''}" data-d="${di}"><small>${WD[d.getDay()]}</small><b>${d.getDate()}</b><i>${'•'.repeat(Math.min(its.length,3))}</i></button>`;
     if(mode==='day'&&di!==si)continue;
     if(mode==='week'&&i===6&&!its.length)continue;
-    h+=`<section class="day${di===now?' t':''}"><h3>${DN[d.getDay()]}<span>${f(d)}</span></h3>${its.map(x=>x.h).join('')||'<div class=free>свободно</div>'}</section>`;
+    h+=`<section class="day${di===now?' t':''}"><h3>${DN[d.getDay()]}<span>${f(d)}</span></h3>${its.map(x=>x.h).join('')||'<div class=free><img src="nopar.jpg" alt=""><span>ⲏⲉⲧ ⲡⲁⲣ ୭ ᵎᵎ 🧁</span></div>'}</section>`;
   }
   $('#strip').innerHTML=st;
   $('#md').innerHTML=`<button data-m=day class="${mode==='day'?'on':''}">день</button><button data-m=week class="${mode==='week'?'on':''}">неделя</button>`;
