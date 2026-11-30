@@ -37,7 +37,8 @@ const DBGS={flat:{n:'просто тёмный'},night:{n:'ночь',g:'linear-g
 let cop=hl('cop',100),dens=hl('dens','mid'),rad=hl('rad',22),fsz=hl('fsz','m'),ff=hl('ff','choc'),
     ctyp=hl('ctyp',{}),dacc=hl('dacc','#cbc4bc'),dbgs=hl('dbg','flat'),
     bblur=hl('bblur',0),bbri=hl('bbri',100),fxSel=hl('fxs','auto'),animL=hl('anml','full'),
-    confT=hl('conf','heart'),sndOn=hl('snd',false),nxtOn=hl('nxt',true);
+    confT=hl('conf','heart'),sndOn=hl('snd',false),nxtOn=hl('nxt',true),
+    tha=hl('tha','man'),vib=hl('vib',false),hsun=hl('hsun',false);
 const DENS={co:{p:'9px 10px',g:'10px',is:'40px',mg:'8px'},mid:{p:'14px 12px',g:'16px',is:'46px',mg:'8px'},ro:{p:'19px 14px',g:'22px',is:'52px',mg:'12px'}};
 const FSZ={s:'0.9',m:'1',l:'1.14'};
 const FF={choc:'"TT Chocolates",ui-rounded,system-ui,sans-serif',sys:'ui-rounded,"SF Pro Rounded",system-ui,sans-serif'};
@@ -85,6 +86,20 @@ button:active{transform:scale(.96)}
 .chips button{padding:6px 14px;border-radius:18px;font-size:13px;color:var(--mu);background:#fdfbfc}
 #md button.on{background:var(--pk);color:var(--deep)}
 main{padding:6px 12px;display:grid;gap:var(--mg,16px);max-width:640px;margin:auto}
+dialog[open]{animation:dlg .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes dlg{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1;transform:none}}
+.it{transition:transform .15s ease,background .3s}
+.it:active{transform:scale(.985)}
+@media (hover:hover){.it:hover{transform:translateY(-1px)}}
+@keyframes np{0%,100%{box-shadow:0 0 0 2px var(--pk2)}50%{box-shadow:0 0 0 2px var(--pk2),0 0 14px var(--ac5)}}
+.it.now{animation:np 2.6s ease-in-out infinite}
+.dy{transition:transform .15s ease,opacity .35s ease}
+.dy:active{transform:scale(.9)}
+#strip.ent .dy{animation:dyin .35s ease both;animation-delay:calc(var(--i,0)*35ms)}
+@keyframes dyin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.hw.done .ck{animation:ckb .3s ease}
+@keyframes ckb{0%{transform:scale(1)}50%{transform:scale(1.25)}100%{transform:scale(1)}}
+#nxt i{display:block;height:2px;border-radius:2px;background:var(--deep);opacity:.55;margin-top:4px;transition:width .6s ease}
 .day h3{margin:2px 4px 6px;font-size:17px;color:var(--tx)}.day h3::before{content:"♡ ";color:var(--pk2)}
 .day h3 span{float:right;color:var(--mu);font-size:13px;font-weight:400}.day.t h3 span{color:var(--deep)}
 .it{position:relative;display:flex;gap:12px;align-items:center;padding:var(--itp,14px 12px);margin:var(--itm,8px) 0;border-radius:var(--rad,22px);background:color-mix(in srgb,var(--c-sf,#fdfbfc) var(--cop,100%),transparent)}
@@ -250,7 +265,7 @@ html[data-t=dark] .bt.on{box-shadow:0 0 0 3px #cbc4bc}
 .mini{font-size:12px;padding:4px 12px;border-radius:14px;background:#ffffff80}
 html[data-t=dark] .mini{background:#2f3035}
 @media (prefers-reduced-motion:reduce){#add,.it.now::after,.zz{animation:none}#days.ent .it,#days.ent .free,#days.ent .prg{animation:none}}
-html[data-anim=low] #add,html[data-anim=low] .it.now::after,html[data-anim=low] .zz,html[data-anim=low] #days.ent .it,html[data-anim=low] #days.ent .free,html[data-anim=low] #days.ent .prg,html[data-anim=low] #days.sw,html[data-anim=low] #add.pop{animation:none!important}
+html[data-anim=low] #add,html[data-anim=low] .it.now,html[data-anim=low] .it.now::after,html[data-anim=low] .zz,html[data-anim=low] #days.ent .it,html[data-anim=low] #days.ent .free,html[data-anim=low] #days.ent .prg,html[data-anim=low] #days.sw,html[data-anim=low] #add.pop,html[data-anim=low] #strip.ent .dy,html[data-anim=low] dialog[open]{animation:none!important}
 html[data-anim=off] *,html[data-anim=off] *::before,html[data-anim=off] *::after{animation:none!important;transition:none!important}
 /* настройки: строки и контролы */
 .sl{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mu);margin:8px 0}
@@ -290,6 +305,7 @@ html[data-t=dark] #nxt{background:#2f3035;color:var(--deep)}
 <div class=seg id=ffb><button data-v=choc>TT Chocolates</button><button data-v=sys>системный</button></div>
 <p class=sdh>Цвет (светлая тема)</p><div id=acr></div>
 <p class=sdh>Тёмная тема</p><div id=dacr></div><div id=dbgg class=seg></div>
+<div class=seg id=thab><button data-v=man>вручную</button><button data-v=auto>авто по времени (20–8)</button></div>
 <p class=sdh>Эффекты</p>
 <div class=seg id=fxsb><button data-v=auto>по сезону</button><button data-v=snow>❄</button><button data-v=petal>🌸</button><button data-v=leaf>🍂</button><button data-v=heart>♥</button><button data-v=off>выкл</button></div>
 <div class=seg id=anmb><button data-v=full>анимации: все</button><button data-v=low>меньше</button><button data-v=off>выкл</button></div>
@@ -298,6 +314,8 @@ html[data-t=dark] #nxt{background:#2f3035;color:var(--deep)}
 <label class=stl><input id=sndc type=checkbox> тихий «поп» при «сделано»</label>
 <label class=stl><input id=nxtc type=checkbox> виджет «следующая пара» в шапке</label>
 <label class=stl><input id=ntfc type=checkbox> напоминания о парах и домашке</label>
+<label class=stl><input id=vibc type=checkbox> вибрация при «сделано»</label>
+<label class=stl><input id=hsunc type=checkbox> скрыть воскресенье</label>
 <div class=sdr><button id=exb>выгрузить настройки</button><button id=imb>загрузить…</button></div><input id=imf type=file accept=".json,application/json" hidden>
 <p class=sdn>Всё хранится только на этом устройстве. Напоминания приходят, пока приложение открыто или в фоне; настоящие push-уведомления требуют отдельной настройки Firebase Cloud Messaging.</p>
 <p style="display:flex;justify-content:flex-end;margin:14px 0 0"><button id=sdc>Готово</button></p></dialog>
@@ -431,11 +449,12 @@ function render(){
   const cs=new Set(changes?changes.ids:[]),nch=changes?changes.ids.length+changes.removed:0;
   $('#bn').innerHTML=nch?`<div class=bn>Расписание обновилось: изменено ${changes.ids.length}, убрано ${changes.removed} <button id=ok>Понятно</button></div>`:'';
   if(nch)$('#ok').onclick=()=>{changes=null;save('changes',null);render()};
-  let st='',h='';
+  let st='',h='',dsi=0;
   for(let i=0;i<7;i++){
     const d=new Date(week);d.setDate(d.getDate()+i);
+    if(hsun&&d.getDay()===0)continue;
     const its=dayItems(d,p,cs,now,tnow),di=iso(d);
-    st+=`<button class="dy${di===si?' on':''}${di===now?' td':''}" data-d="${di}"><small>${WD[d.getDay()]}</small><b>${d.getDate()}</b><i>${'•'.repeat(Math.min(its.length,3))}</i></button>`;
+    st+=`<button class="dy${di===si?' on':''}${di===now?' td':''}" style="--i:${dsi++}" data-d="${di}"><small>${WD[d.getDay()]}</small><b>${d.getDate()}</b><i>${'•'.repeat(Math.min(its.length,3))}</i></button>`;
     if(mode==='day'&&di!==si)continue;
     if(mode==='week'&&i===6&&!its.length)continue;
     h+=`<section class="day${di===now?' t':''}"><h3>${DN[d.getDay()]}<span>${f(d)}</span></h3>${its.map(x=>x.h).join('')||'<div class=free><div class=gw><img src="sleep.gif" alt=""><span class=zz>z</span><span class="zz b">z</span><span class="zz c">Z</span></div><span>ⲏⲉⲧ ⲡⲁⲣ ୭ ᵎᵎ 🧁</span></div>'}</section>`;
@@ -448,9 +467,11 @@ function render(){
   $('#days').innerHTML=h;
   updNxt();
   {const vk=mode+'|'+(mode==='day'?si:mode==='week'?iso(week):''),dd=$('#days');
-   if(vk!==lastVk){lastVk=vk;dd.querySelectorAll('.it,.free,.prg').forEach((e,i)=>e.style.setProperty('--i',Math.min(i,10)));dd.classList.add('ent')}else dd.classList.remove('ent')}
+   if(vk!==lastVk){lastVk=vk;dd.querySelectorAll('.it,.free,.prg').forEach((e,i)=>e.style.setProperty('--i',Math.min(i,10)));dd.classList.add('ent')}else dd.classList.remove('ent');
+   $('#strip').classList.toggle('ent',dd.classList.contains('ent'))}
   const upd=updated&&!isNaN(new Date(updated))?new Date(updated):null,off=navigator.onLine?'':' · офлайн';
-  $('#ft').textContent=checked?'Проверено: '+new Date(checked).toLocaleString('ru',{dateStyle:'short',timeStyle:'short'})+(upd?' · данные от '+upd.toLocaleDateString('ru'):'')+off:upd?'Данные от '+upd.toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'})+off:'Расписание не загружено: открой приложение с интернетом';
+  const semEnd=lessons.reduce((m,l)=>l.dateOut>m?l.dateOut:m,''),semLeft=semEnd?Math.max(0,Math.ceil((at(semEnd)-new Date())/D)):null;
+  $('#ft').textContent=(semLeft?'до конца семестра '+semLeft+' дн · ':'')+(checked?'Проверено: '+new Date(checked).toLocaleString('ru',{dateStyle:'short',timeStyle:'short'})+(upd?' · данные от '+upd.toLocaleDateString('ru'):'')+off:upd?'Данные от '+upd.toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'})+off:'Расписание не загружено: открой приложение с интернетом');
 }
 async function refresh(){
   // При открытии файла с диска fetch запрещён браузером — показываем встроенные данные.
@@ -474,9 +495,11 @@ async function refresh(){
 }
 const shift=(n,anim)=>{if(mode==='hw')return;sel=new Date(sel);sel.setDate(sel.getDate()+n);render();if(anim){const m=$('#days');m.classList.remove('sw');m.style.setProperty('--sx',(n>0?32:-32)+'px');void m.offsetWidth;m.classList.add('sw')}};
 let theme=load('theme','light');
-function applyTheme(){const d=theme==='dark';document.documentElement.dataset.t=d?'dark':'';$('meta[name=theme-color]').content=d?'#25262a':'#ffffff';$('meta[name=color-scheme]').content=d?'dark':'light';$('#th').textContent=d?'☀':'☾';applyLooks()}
-$('#th').onclick=()=>{const h=document.documentElement;h.classList.add('tt');theme=theme==='dark'?'light':'dark';save('theme',theme);applyTheme();setTimeout(()=>h.classList.remove('tt'),750)};
+const effTheme=()=>tha==='auto'?((new Date().getHours()>=20||new Date().getHours()<8)?'dark':'light'):theme;
+function applyTheme(){const d=effTheme()==='dark';document.documentElement.dataset.t=d?'dark':'';$('meta[name=theme-color]').content=d?'#25262a':'#ffffff';$('meta[name=color-scheme]').content=d?'dark':'light';$('#th').textContent=d?'☀':'☾';applyLooks()}
+$('#th').onclick=()=>{const h=document.documentElement;h.classList.add('tt');theme=effTheme()==='dark'?'light':'dark';tha='man';save('tha',tha);save('theme',theme);applyTheme();setTimeout(()=>h.classList.remove('tt'),750)};
 applyTheme();
+setInterval(()=>{if(tha==='auto')applyTheme()},15*60*1000);
 $('#prev').onclick=()=>shift(-7);$('#next').onclick=()=>shift(7);
 $('#today').onclick=()=>{sel=new Date();sel.setHours(12,0,0,0);render()};$('#ref').onclick=refresh;
 $('#add').onclick=()=>{$('#dt').value=iso(sel);$('#dlg').showModal()};
@@ -495,13 +518,13 @@ document.addEventListener('touchend',e=>{
   const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
   if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)shift((dx<0?1:-1)*(mode==='week'?7:1),true);
 },{passive:true});
-$('#sv').onclick=()=>{const title=$('#tt').value.trim(),date=$('#dt').value;if(!title||!date)return;tasks.push({id:Date.now(),title,date,time:$('#tm').value,weekly:$('#wl').checked});save('tasks',tasks);$('#tt').value='';$('#dlg').close();render()};
+$('#sv').onclick=()=>{const title=$('#tt').value.trim(),date=$('#dt').value;if(!title||!date)return;tasks.push({id:Date.now(),title,date,time:$('#tm').value,weekly:$('#wl').checked});save('tasks',tasks);$('#tt').value='';$('#dlg').close();render();const a=$('#add').getBoundingClientRect();hearts(a.left+30,a.top,10,false)};
 let hwCur='',rtm=0;
 $('#days').onclick=e=>{
   if(e.target.closest('a'))return;
   const c=e.target.closest('.ck');
   if(c){const k=c.dataset.k,v=hwGet(k);if(v){if(done[k]===v.ts)delete done[k];else done[k]=v.ts;save('hwdone',done);const on=isDone(k,v);c.closest('.hw').classList.toggle('done',on);c.setAttribute('aria-checked',on);clearTimeout(rtm);rtm=setTimeout(render,1100);updRing();
-    if(on){pop();const r=c.getBoundingClientRect(),dt=c.closest('.hw').dataset.d,dd=at(dt),ks=lessonsOn(dd,parity(monday(dd))).map(l=>hwKey(dt,l)).filter(x=>hwGet(x)),all=ks.length&&ks.every(x=>isDone(x,hwGet(x)));
+    if(on){pop();if(vib&&navigator.vibrate)navigator.vibrate(18);const r=c.getBoundingClientRect(),dt=c.closest('.hw').dataset.d,dd=at(dt),ks=lessonsOn(dd,parity(monday(dd))).map(l=>hwKey(dt,l)).filter(x=>hwGet(x)),all=ks.length&&ks.every(x=>isDone(x,hwGet(x)));
       hearts(r.left+r.width/2,r.top+r.height/2,all?18:12,false);
       if(all){setTimeout(()=>hearts(innerWidth/2,innerHeight*.38,60,true),180);toast('вся домашка на этот день сделана ♡')}}}return}
   const h=e.target.closest('.hw');
@@ -536,7 +559,7 @@ function nextLesson(){
     const ls=lessonsOn(d,parity(monday(d))).slice().sort((a,b)=>a.timeIn.localeCompare(b.timeIn));
     for(const l of ls){
       if(i===0&&tn>=l.timeOut)continue;
-      if(i===0&&l.timeIn<=tn&&tn<l.timeOut)return{txt:'сейчас: '+l.discipline+' · до '+l.timeOut,soon:false};
+      if(i===0&&l.timeIn<=tn&&tn<l.timeOut){const a=+l.timeIn.split(':')[0]*60+ +l.timeIn.split(':')[1],b=+l.timeOut.split(':')[0]*60+ +l.timeOut.split(':')[1],c=n.getHours()*60+n.getMinutes();return{txt:'сейчас: '+l.discipline+' · до '+l.timeOut+' · осталось '+(b-c)+' мин',pr:Math.round((c-a)/(b-a)*100)}}
       if(i===0||i>0){
         const st=new Date(n);st.setHours(+l.timeIn.split(':')[0],+l.timeIn.split(':')[1],0,0);st.setDate(st.getDate()+i);
         let m=Math.round((st-n)/6e4);if(m<=0)continue;
@@ -550,7 +573,7 @@ function nextLesson(){
 }
 function updNxt(){
   const e=$('#nxt');if(!nxtOn||mode==='hw'){e.hidden=true;return}
-  const x=nextLesson();e.hidden=!x;if(x)e.textContent=x.txt;
+  const x=nextLesson();e.hidden=!x;if(x)e.innerHTML=esc(x.txt)+(x.pr?`<i style="width:${x.pr}%"></i>`:'');
 }
 setInterval(updNxt,3e4);
 // ===== локальные напоминания =====
@@ -675,7 +698,8 @@ function renderSd(){
   const rb=document.createElement('button');rb.id='ctrs';rb.textContent='сбросить цвета';ct.appendChild(rb);
   $('#bblr').value=bblur;$('#bbrr').value=bbri;$('#copr').value=cop;$('#radr').value=rad;
   seg('#densb',dens);seg('#fszb',fsz);seg('#ffb',ff);seg('#fxsb',fxSel);seg('#anmb',animL);seg('#confb',confT);
-  $('#sndc').checked=sndOn;$('#nxtc').checked=nxtOn;
+  $('#sndc').checked=sndOn;$('#nxtc').checked=nxtOn;$('#vibc').checked=vib;$('#hsunc').checked=hsun;
+  seg('#thab',tha);
   const nperm='Notification' in window?Notification.permission:'unsupported';
   if(ntf&&nperm==='denied'){ntf=false;save('ntf',ntf)}
   $('#ntfc').checked=ntf&&nperm!=='unsupported'&&nperm!=='denied';
@@ -700,6 +724,9 @@ segH('#confb','conf',v=>{confT=v});
 $('#dbgg').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;dbgs=b.dataset.v;save('dbg',dbgs);applyLooks();renderSd()};
 $('#dacr').onclick=e=>{const b=e.target.closest('.sw');if(!b)return;dacc=b.dataset.c;save('dacc',dacc);applyLooks();renderSd()};
 $('#sndc').onchange=e=>{sndOn=e.target.checked;save('snd',sndOn)};
+$('#vibc').onchange=e=>{vib=e.target.checked;save('vib',vib)};
+$('#hsunc').onchange=e=>{hsun=e.target.checked;save('hsun',hsun);render()};
+segH('#thab','tha',v=>{tha=v;applyTheme();fxStart()});
 $('#nxtc').onchange=e=>{nxtOn=e.target.checked;save('nxt',nxtOn);updNxt()};
 $('#ntfc').onchange=async e=>{
   ntf=e.target.checked;save('ntf',ntf);
@@ -712,7 +739,7 @@ $('#ntfc').onchange=async e=>{
   if(ntf)checkNtf();
 };
 // выгрузка/загрузка настроек
-const SETKEYS=['bg','bgc','acc','theme','mode','cop','dens','rad','fsz','ff','ctyp','dacc','dbg','bblur','bbri','fxs','anml','conf','snd','nxt','ntf','fx'];
+const SETKEYS=['bg','bgc','acc','theme','mode','cop','dens','rad','fsz','ff','ctyp','dacc','dbg','bblur','bbri','fxs','anml','conf','snd','nxt','ntf','fx','tha','vib','hsun'];
 $('#exb').onclick=()=>{
   const o={};for(const k of SETKEYS){try{const v=localStorage.getItem(k);if(v!=null)o[k]=JSON.parse(v)}catch(e){}}
   const u=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'})),a=document.createElement('a');
