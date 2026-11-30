@@ -140,22 +140,49 @@ const hh=t=>{let h=5381;for(const c of String(t))h=(h*33^c.charCodeAt(0))>>>0;re
 const hwKey=(date,l)=>date+'_'+l.timeIn.replace(':','')+'_'+hh(l.discipline);
 const hwGet=k=>(k in pend?pend[k]:hw[k])||null;
 const hwBase=()=>String(HW_URL||'').replace(/\/+$/,'');
-let hwBusy=false;
+let hwBusy=false,hwErr='';
 async function syncHw(){
   const B=hwBase();if(!B||location.protocol==='file:'||hwBusy)return;
   hwBusy=true;
   try{
     for(const k of Object.keys(pend)){
       const v=pend[k],r=await fetch(`${B}/homework/${k}.json`,v?{method:'PUT',body:JSON.stringify(v)}:{method:'DELETE'});
-      if(!r.ok)throw 0;
+      if(!r.ok)throw r.status;
       delete pend[k];save('hwp',pend);
     }
-    const r=await fetch(`${B}/homework.json`,{cache:'no-store'});if(!r.ok)throw 0;
+    const r=await fetch(`${B}/homework.json`,{cache:'no-store'});if(!r.ok)throw r.status;
     const d=(await r.json())||{};
     if(JSON.stringify(d)!==JSON.stringify(hw)){hw=d;save('hw',hw);render()}
-  }catch(e){}
+    hwErr='';
+  }catch(e){hwErr=(e===401||e===403)?'Нет доступа к базе: проверь Rules в Firebase (ошибка '+e+')':e===404?'База не найдена: проверь HW_URL (ошибка 404)':'Не удалось связаться с базой: '+(e&&e.message||e);console.warn('hw sync',e)}
   hwBusy=false;
 }
+
+// Живое обновление: Firebase шлёт изменения сразу (Server-Sent Events)
+let es=null;
+function hwStream(){
+  const B=hwBase();if(!B||location.protocol==='file:'||es||!window.EventSource)return;
+  es=new EventSource(B+'/homework.json');
+  const upd=(path,data,merge)=>{
+    if(path==='/'){
+      if(merge){for(const k in data||{}){if(data[k]==null)delete hw[k];else hw[k]=data[k]}}
+      else hw=data||{};
+    }else{
+      const k=path.slice(1).split('/')[0];
+      if(path.indexOf('/',1)>0){const o=hw[k]||{};o[path.split('/').slice(2).join('/')]=data;hw[k]=o}
+      else if(data==null)delete hw[k];else hw[k]=data;
+    }
+    save('hw',hw);render();
+  };
+  const h=m=>e=>{try{const j=JSON.parse(e.data);upd(j.path,j.data,m);hwErr=''}catch(x){console.warn('hw stream',x)}};
+  es.addEventListener('put',h(false));
+  es.addEventListener('patch',h(true));
+  es.addEventListener('cancel',()=>{hwErr='Нет доступа к базе: проверь Rules в Firebase';hwStop()});
+  es.addEventListener('auth_revoked',hwStop);
+}
+function hwStop(){if(es){es.close();es=null}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hwStop();else{hwStream();syncHw()}});
+hwStream();
 const fp=l=>[l.dayNumber,l.lessonNumber,l.timeIn,l.discipline,l.disciplineType,l.classroom,l.teacherF,l.dateIn,l.dateOut,l.isEven].join('|');
 const ini=s=>s?s[0]+'.':'';
 const teacher=l=>[l.teacherF,ini(l.teacherN)+ini(l.teacherO)].join(' ').trim();
@@ -251,7 +278,7 @@ $('#sv').onclick=()=>{const title=$('#tt').value.trim(),date=$('#dt').value;if(!
 let hwCur='';
 $('#days').onclick=e=>{
   const h=e.target.closest('.hw');
-  if(h){hwCur=h.dataset.k;$('#hwt').textContent=h.dataset.n;$('#hwm').textContent=new Date(h.dataset.d+'T12:00:00').toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'long'});$('#hwx').value=(hwGet(hwCur)||{}).text||'';$('#hwn').hidden=!!hwBase();$('#hwd').showModal();return}
+  if(h){hwCur=h.dataset.k;$('#hwt').textContent=h.dataset.n;$('#hwm').textContent=new Date(h.dataset.d+'T12:00:00').toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'long'});$('#hwx').value=(hwGet(hwCur)||{}).text||'';const n=$('#hwn');n.textContent=hwBase()?hwErr:'Общая база ещё не подключена: пока домашка сохраняется только на этом устройстве.';n.hidden=!n.textContent;$('#hwd').showModal();return}
   const b=e.target.closest('.x');if(b&&confirm('Удалить дело?')){tasks=tasks.filter(t=>String(t.id)!==b.dataset.id);save('tasks',tasks);render()}};
 $('#strip').onclick=e=>{const b=e.target.closest('[data-d]');if(b){sel=at(b.dataset.d);render()}};
 $('#md').onclick=e=>{const b=e.target.closest('[data-m]');if(b){mode=b.dataset.m;save('mode',mode);render()}};
