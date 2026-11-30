@@ -93,6 +93,20 @@ html[data-t=dark] dialog input[type=checkbox]{accent-color:#cbc4bc}
 html[data-t=dark] #sv{background:#cbc4bc;color:#25262a}
 html[data-t=dark] .day h3 span{color:#7a797f}html[data-t=dark] .day.t h3 span{color:#cbc4bc}
 html[data-t=dark] .day h3::before{color:#7a797f}
+
+.hw{margin-top:8px;padding:7px 11px;border-radius:14px;font-size:13px;line-height:1.35;cursor:pointer;white-space:pre-wrap;word-break:break-word}
+.hw.has{background:#fff;color:var(--tx)}.hw.has em{font-style:normal;font-weight:700;color:var(--deep);margin-right:6px}
+.hw:not(.has){display:inline-block;color:var(--mu);box-shadow:inset 0 0 0 1.5px #f0dbe4;padding:4px 11px;font-size:12px}
+dialog textarea{display:block;width:100%;margin:8px 0 12px;padding:11px;font:inherit;border:0;border-radius:14px;background:#fdf6f9;color:var(--tx);resize:vertical;min-height:96px}
+#hwm{font-size:12px;color:var(--mu);margin:2px 0 0}
+#hwn{font-size:12px;color:#c4a25a;margin:0 0 8px}
+#hws{background:var(--pk);color:var(--deep)}
+#days.sw{animation:sw .22s ease}
+@keyframes sw{from{opacity:0;transform:translateX(var(--sx))}to{opacity:1;transform:none}}
+html[data-t=dark] .hw.has{background:#25262a;color:#dad5d1}html[data-t=dark] .hw.has em{color:#cbc4bc}
+html[data-t=dark] .hw:not(.has){color:#7a797f;box-shadow:inset 0 0 0 1.5px #3b3c42}
+html[data-t=dark] dialog textarea{background:#25262a;color:#dad5d1}
+html[data-t=dark] #hws{background:#cbc4bc;color:#25262a}html[data-t=dark] #hwn{color:#b8a67a}
 </style></head><body>
 <header><div class=top><button id=prev class=rb aria-label="Предыдущая неделя"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div id=wk></div><button id=next class=rb aria-label="Следующая неделя"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div><div id=strip></div></header><div class=chips><span id=md></span><button id=today>сегодня ♡</button><button id=ref aria-label="Обновить расписание">↻</button><button id=th aria-label="Сменить тему">☾</button></div>
 <div id=bn></div><main id=days></main><p id=ft></p><button id=install hidden>Установить приложение</button><button id=add aria-label="Добавить дело">+</button>
@@ -101,7 +115,13 @@ html[data-t=dark] .day h3::before{color:#7a797f}
 <input id=dt type=date><input id=tm type=time>
 <label><input id=wl type=checkbox> Повторять каждую неделю</label>
 <p style="display:flex;gap:8px;justify-content:flex-end"><button id=cn>Отмена</button><button id=sv>Сохранить</button></p></dialog>
+<dialog id=hwd><b id=hwt></b><p id=hwm></p>
+<textarea id=hwx maxlength=500 placeholder="Что задали? Оставь пустым, чтобы убрать"></textarea>
+<p id=hwn hidden>Общая база ещё не подключена: пока домашка сохраняется только на этом устройстве.</p>
+<p style="display:flex;gap:8px;justify-content:flex-end"><button id=hwc>Отмена</button><button id=hws>Сохранить</button></p></dialog>
 <script src="data/schedule.js"></script><script>
+// Адрес общей базы домашки (Firebase Realtime Database), например: 'https://имя-default-rtdb.europe-west1.firebasedatabase.app'
+const HW_URL='https://meow-3cafa-default-rtdb.firebaseio.com';
 const $=s=>document.querySelector(s),D=864e5,DN=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const at=s=>new Date(s+'T12:00:00');
@@ -114,6 +134,28 @@ let lessons=load('lessons',null),tasks=load('tasks',[]),changes=load('changes',n
 // Если в браузере ещё нет данных (или встроенная версия новее), берём расписание из data/schedule.js.
 if(!Array.isArray(lessons)||!lessons.length||(BASE.updated&&(!updated||BASE.updated>updated))){lessons=Array.isArray(BASE.lessons)?BASE.lessons:[];updated=BASE.updated||updated}
 let sel=new Date(),mode=load('mode','day');sel.setHours(12,0,0,0);
+// Домашка: hw — то, что в общей базе; pend — свои правки, ещё не отправленные (null = удалено)
+let hw=load('hw',{}),pend=load('hwp',{});
+const hh=t=>{let h=5381;for(const c of String(t))h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
+const hwKey=(date,l)=>date+'_'+l.timeIn.replace(':','')+'_'+hh(l.discipline);
+const hwGet=k=>(k in pend?pend[k]:hw[k])||null;
+const hwBase=()=>String(HW_URL||'').replace(/\/+$/,'');
+let hwBusy=false;
+async function syncHw(){
+  const B=hwBase();if(!B||location.protocol==='file:'||hwBusy)return;
+  hwBusy=true;
+  try{
+    for(const k of Object.keys(pend)){
+      const v=pend[k],r=await fetch(`${B}/homework/${k}.json`,v?{method:'PUT',body:JSON.stringify(v)}:{method:'DELETE'});
+      if(!r.ok)throw 0;
+      delete pend[k];save('hwp',pend);
+    }
+    const r=await fetch(`${B}/homework.json`,{cache:'no-store'});if(!r.ok)throw 0;
+    const d=(await r.json())||{};
+    if(JSON.stringify(d)!==JSON.stringify(hw)){hw=d;save('hw',hw);render()}
+  }catch(e){}
+  hwBusy=false;
+}
 const fp=l=>[l.dayNumber,l.lessonNumber,l.timeIn,l.discipline,l.disciplineType,l.classroom,l.teacherF,l.dateIn,l.dateOut,l.isEven].join('|');
 const ini=s=>s?s[0]+'.':'';
 const teacher=l=>[l.teacherF,ini(l.teacherN)+ini(l.teacherO)].join(' ').trim();
@@ -131,12 +173,13 @@ const tasksOn=d=>tasks.filter(t=>t.weekly?at(t.date).getDay()===d.getDay()&&t.da
 const kind=l=>({'Лек':'lk','Сем':'sm','Практ':'pr','ЛКОП':'lc','уч. зан.':'uz'}[l.disciplineType]||'');
 const TYPE={'Лек':'Лекция','Сем':'Семинар','Практ':'Практика','уч. зан.':'Учебное занятие','ЛКОП':'ЛКОП'};
 const typeName=l=>TYPE[l.disciplineType]||l.disciplineType||'';
-const lessonHtml=(l,n,now,num)=>`<div class="it ${kind(l)}${n?' new':''}${now?' now':''}"><div class=ic>${num}<small>пара</small></div><div class=bd><b>${esc(l.discipline)}</b>${n?'<u>изменено</u>':''}<div class=cc><span class=r>${esc(l.classroom)}</span><span>${l.timeIn}–${l.timeOut}</span><span class=ty>${esc(typeName(l))}</span></div><div class=mu>${esc(teacher(l))}</div></div></div>`;
+const hwHtml=(l,date)=>{const k=hwKey(date,l),v=hwGet(k);return `<div class="hw${v?' has':''}" data-k="${k}" data-n="${esc(l.discipline)}" data-d="${date}">${v?'<em>дз</em>'+esc(v.text):'+ домашка'}</div>`};
+const lessonHtml=(l,n,now,num,date)=>`<div class="it ${kind(l)}${n?' new':''}${now?' now':''}"><div class=ic>${num}<small>пара</small></div><div class=bd><b>${esc(l.discipline)}</b>${n?'<u>изменено</u>':''}<div class=cc><span class=r>${esc(l.classroom)}</span><span>${l.timeIn}–${l.timeOut}</span><span class=ty>${esc(typeName(l))}</span></div><div class=mu>${esc(teacher(l))}</div>${hwHtml(l,date)}</div></div>`;
 const taskHtml=t=>`<div class="it me"><div class=ic>♡</div><div class=bd><b>${esc(t.title)}</b><div class=cc><span>${t.time||'весь день'}</span>${t.weekly?'<span>каждую неделю</span>':''}</div></div><button class=x data-id="${t.id}">✕</button></div>`;
 const WD=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
 function dayItems(d,p,cs,now,tnow){
   const ls=lessonsOn(d,p).slice().sort((a,b)=>a.timeIn.localeCompare(b.timeIn));
-  return [...ls.map((l,i)=>({k:l.timeIn,h:lessonHtml(l,cs.has(l.idSchedule),iso(d)===now&&l.timeIn<=tnow&&tnow<l.timeOut,i+1)})),...tasksOn(d).map(t=>({k:t.time||'00:00',h:taskHtml(t)}))].sort((a,b)=>a.k.localeCompare(b.k));
+  return [...ls.map((l,i)=>({k:l.timeIn,h:lessonHtml(l,cs.has(l.idSchedule),iso(d)===now&&l.timeIn<=tnow&&tnow<l.timeOut,i+1,iso(d))})),...tasksOn(d).map(t=>({k:t.time||'00:00',h:taskHtml(t)}))].sort((a,b)=>a.k.localeCompare(b.k));
 }
 function render(){
   week=monday(sel);
@@ -164,6 +207,7 @@ function render(){
 async function refresh(){
   // При открытии файла с диска fetch запрещён браузером — показываем встроенные данные.
   if(location.protocol==='file:'){render();return}
+  const hp=syncHw();
   try{
     const r=await fetch('data/schedule.json',{cache:'no-store'});if(!r.ok)throw 0;
     const d=await r.json(),nl=Array.isArray(d)?d:d.lessons||[];
@@ -177,9 +221,10 @@ async function refresh(){
       lessons=nl;updated=d.updated||'';save('lessons',lessons);save('updated',updated);
     }
   }catch(e){}
+  await hp;
   render();
 }
-const shift=n=>{sel=new Date(sel);sel.setDate(sel.getDate()+n);render()};
+const shift=(n,anim)=>{sel=new Date(sel);sel.setDate(sel.getDate()+n);render();if(anim){const m=$('#days');m.classList.remove('sw');m.style.setProperty('--sx',(n>0?32:-32)+'px');void m.offsetWidth;m.classList.add('sw')}};
 let theme=load('theme','light');
 function applyTheme(){const d=theme==='dark';document.documentElement.dataset.t=d?'dark':'';$('meta[name=theme-color]').content=d?'#25262a':'#ffffff';$('meta[name=color-scheme]').content=d?'dark':'light';$('#th').textContent=d?'☀':'☾'}
 $('#th').onclick=()=>{theme=theme==='dark'?'light':'dark';save('theme',theme);applyTheme()};
@@ -188,13 +233,31 @@ $('#prev').onclick=()=>shift(-7);$('#next').onclick=()=>shift(7);
 $('#today').onclick=()=>{sel=new Date();sel.setHours(12,0,0,0);render()};$('#ref').onclick=refresh;
 $('#add').onclick=()=>{$('#dt').value=iso(sel);$('#dlg').showModal()};
 $('#cn').onclick=()=>$('#dlg').close();
+$('#hwc').onclick=()=>$('#hwd').close();
+$('#hws').onclick=()=>{
+  const t=$('#hwx').value.trim().slice(0,500),v=t?{text:t,ts:Date.now()}:null;
+  pend[hwCur]=v;if(v)hw[hwCur]=v;else delete hw[hwCur];
+  save('hwp',pend);save('hw',hw);$('#hwd').close();render();syncHw();
+};
+// Свайп влево/вправо: день (в режиме «неделя» — неделя)
+let sx=0,sy=0,sk=true;
+document.addEventListener('touchstart',e=>{sk=e.touches.length!==1||!!(e.target.closest&&e.target.closest('dialog'));if(!sk){sx=e.touches[0].clientX;sy=e.touches[0].clientY}},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(sk||document.querySelector('dialog[open]'))return;
+  const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)shift((dx<0?1:-1)*(mode==='week'?7:1),true);
+},{passive:true});
 $('#sv').onclick=()=>{const title=$('#tt').value.trim(),date=$('#dt').value;if(!title||!date)return;tasks.push({id:Date.now(),title,date,time:$('#tm').value,weekly:$('#wl').checked});save('tasks',tasks);$('#tt').value='';$('#dlg').close();render()};
-$('#days').onclick=e=>{const b=e.target.closest('.x');if(b&&confirm('Удалить дело?')){tasks=tasks.filter(t=>String(t.id)!==b.dataset.id);save('tasks',tasks);render()}};
+let hwCur='';
+$('#days').onclick=e=>{
+  const h=e.target.closest('.hw');
+  if(h){hwCur=h.dataset.k;$('#hwt').textContent=h.dataset.n;$('#hwm').textContent=new Date(h.dataset.d+'T12:00:00').toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'long'});$('#hwx').value=(hwGet(hwCur)||{}).text||'';$('#hwn').hidden=!!hwBase();$('#hwd').showModal();return}
+  const b=e.target.closest('.x');if(b&&confirm('Удалить дело?')){tasks=tasks.filter(t=>String(t.id)!==b.dataset.id);save('tasks',tasks);render()}};
 $('#strip').onclick=e=>{const b=e.target.closest('[data-d]');if(b){sel=at(b.dataset.d);render()}};
 $('#md').onclick=e=>{const b=e.target.closest('[data-m]');if(b){mode=b.dataset.m;save('mode',mode);render()}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 addEventListener('online',refresh);
-if(location.protocol!=='file:')setInterval(()=>{if(!document.hidden&&navigator.onLine)refresh()},15*60*1000);
+if(location.protocol!=='file:'){setInterval(()=>{if(!document.hidden&&navigator.onLine)refresh()},15*60*1000);setInterval(()=>{if(!document.hidden&&navigator.onLine)syncHw()},60*1000)}
 let installEvt=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('#install').hidden=false});
 $('#install').onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice;installEvt=null;$('#install').hidden=true};
