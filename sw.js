@@ -1,10 +1,10 @@
-const C = 'sched-v10';
+const C = 'sched-v11';
 const F = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'nopar.jpg', 'nopar-dark.jpg', 'data/schedule.js', 'data/schedule.json'];
 
 const put = (req, res) => { if (res && res.ok) caches.open(C).then(c => c.put(req, res)).catch(() => {}) };
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(C).then(c => c.addAll(F)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(C).then(c => Promise.all(F.map(f => c.add(f).catch(() => {})))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
