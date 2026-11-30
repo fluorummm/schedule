@@ -2,6 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Расписание"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png?v=2"><link rel="apple-touch-icon" href="icon-192.png?v=2">
 <title>Расписание</title>
+<script>try{if(JSON.parse(localStorage.getItem('theme'))==='dark')document.documentElement.dataset.t='dark'}catch(e){}</script>
 <style>
 @font-face{font-family:"TT Chocolates";src:url("fonts/TTChocolates-Regular.otf") format("opentype");font-weight:400;font-display:swap}
 @font-face{font-family:"TT Chocolates";src:url("fonts/TTChocolates-Bold.otf") format("opentype");font-weight:700;font-display:swap}
@@ -43,7 +44,7 @@ main{padding:6px 12px;display:grid;gap:16px;max-width:640px;margin:auto}
 .it.lk .ty{color:#d4789d}.it.sm .ty{color:#d08a63}.it.pr .ty{color:#a98ea0}.it.lc .ty{color:#b39a6e}.it.uz .ty{color:#9a9a9a}.it.me .cc span{background:#fdecf2}
 .bd u{text-decoration:none;font-size:11px;color:#c4a25a;font-weight:400;background:#fcf1cf;border-radius:8px;padding:1px 8px;margin-left:4px}
 .mu,.free,#ft{color:var(--mu)}.mu{font-size:12px}
-.free{display:flex;align-items:center;justify-content:center;gap:14px;padding:16px;background:#fdfbfc;border-radius:22px;font-size:17px;color:#c9a9b8}.free img{width:96px;height:72px;object-fit:cover;border-radius:20px;flex:none}
+.free{display:flex;align-items:center;justify-content:center;gap:14px;padding:16px;background:#fdfbfc;border-radius:22px;font-size:17px;color:#c9a9b8}.free .pd{display:none}html[data-t=dark] .free .pl{display:none}html[data-t=dark] .free .pd{display:block}.free img{width:96px;height:72px;object-fit:cover;border-radius:20px;flex:none}
 .it.now{outline:2px solid #f3bdd2;outline-offset:-2px}
 .it.now::after{content:"сейчас ♡";position:absolute;top:-10px;right:14px;background:#f9d2e0;color:#c4698f;font-size:11px;font-weight:700;padding:1px 10px;border-radius:10px}
 .x{background:none;color:var(--mu);padding:0 6px}
@@ -57,8 +58,43 @@ dialog b{color:var(--deep);font-size:17px}
 dialog input[type=text],dialog input[type=date],dialog input[type=time]{display:block;width:100%;margin:8px 0 12px;padding:11px;font:inherit;border:0;border-radius:14px;background:#fdf6f9;color:var(--tx)}
 dialog input[type=checkbox]{accent-color:var(--pk2)}
 #sv{background:#fdecf2;color:#d98cad}
+
+/* тёмная тема: Warm Gray 2 C #cbc4bc, Night Owl #7a797f, Tuxedo #25262a, Anthracite #29282d, Quiet Shade #66676c, White Sand #dad5d1 */
+html[data-t=dark]{color-scheme:dark;--pk:#cbc4bc;--pk2:#7a797f;--bg:#25262a;--tx:#dad5d1;--mu:#7a797f;--deep:#cbc4bc}
+html[data-t=dark] button{background:#2f3035;color:#cbc4bc}
+html[data-t=dark] #wk{background:#2f3035;color:#dad5d1}html[data-t=dark] #wk small{color:#7a797f}
+html[data-t=dark] .rb{background:#2f3035}
+html[data-t=dark] .dy{background:transparent;color:#7a797f}
+html[data-t=dark] .dy b{background:#25262a;color:#8c8b90;box-shadow:inset 0 0 0 2px #3b3c42}
+html[data-t=dark] .dy.td b{box-shadow:inset 0 0 0 2px #7a797f}
+html[data-t=dark] .dy.on{background:#2f3035;color:#dad5d1;box-shadow:0 0 0 1.5px #3b3c42}
+html[data-t=dark] .dy.on b{background:#25262a;color:#dad5d1;box-shadow:inset 0 0 0 2px #cbc4bc}
+html[data-t=dark] .dy.on i,html[data-t=dark] .dy i{color:#7a797f}
+html[data-t=dark] .chips button{background:#2f3035;color:#7a797f}
+html[data-t=dark] #md button.on{background:#cbc4bc;color:#25262a}
+html[data-t=dark] .it{background:#2f3035}
+html[data-t=dark] .it.lk{background:#34343b}html[data-t=dark] .it.sm{background:#38363a}html[data-t=dark] .it.pr{background:#2d2e33}html[data-t=dark] .it.lc{background:#363530}html[data-t=dark] .it.uz{background:#2b2c30}html[data-t=dark] .it.me{background:#2d2e33}html[data-t=dark] .it.new{background:#3a3730}
+html[data-t=dark] .ic{color:#dad5d1}html[data-t=dark] .ic small{color:#7a797f}html[data-t=dark] .it.me .ic{color:#cbc4bc}
+html[data-t=dark] .cc span{background:#25262a;color:#cbc4bc}
+html[data-t=dark] .cc .r{color:#dad5d1}
+html[data-t=dark] .it.lk .ty,html[data-t=dark] .it.sm .ty,html[data-t=dark] .it.pr .ty,html[data-t=dark] .it.lc .ty,html[data-t=dark] .it.uz .ty{color:#cbc4bc}
+html[data-t=dark] .it.me .cc span{background:#25262a}
+html[data-t=dark] .bd u{background:#4a463b;color:#dad5d1}
+html[data-t=dark] .free{background:#2d2e33;color:#7a797f}
+html[data-t=dark] .it.now{outline-color:#cbc4bc}
+html[data-t=dark] .it.now::after{background:#cbc4bc;color:#25262a}
+html[data-t=dark] .bn{background:#3a3730;color:#cbc4bc}
+html[data-t=dark] #add{background:#cbc4bc;color:#25262a;box-shadow:0 6px 16px #0006}
+html[data-t=dark] dialog{background:#2f3035;color:#dad5d1;box-shadow:0 14px 40px #0008}
+html[data-t=dark] dialog::backdrop{background:#000a}
+html[data-t=dark] dialog b{color:#dad5d1}
+html[data-t=dark] dialog input[type=text],html[data-t=dark] dialog input[type=date],html[data-t=dark] dialog input[type=time]{background:#25262a;color:#dad5d1}
+html[data-t=dark] dialog input[type=checkbox]{accent-color:#cbc4bc}
+html[data-t=dark] #sv{background:#cbc4bc;color:#25262a}
+html[data-t=dark] .day h3 span{color:#7a797f}html[data-t=dark] .day.t h3 span{color:#cbc4bc}
+html[data-t=dark] .day h3::before{color:#7a797f}
 </style></head><body>
-<header><div class=top><button id=prev class=rb aria-label="Предыдущая неделя"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div id=wk></div><button id=next class=rb aria-label="Следующая неделя"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div><div id=strip></div></header><div class=chips><span id=md></span><button id=today>сегодня ♡</button><button id=ref aria-label="Обновить расписание">↻</button></div>
+<header><div class=top><button id=prev class=rb aria-label="Предыдущая неделя"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div id=wk></div><button id=next class=rb aria-label="Следующая неделя"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div><div id=strip></div></header><div class=chips><span id=md></span><button id=today>сегодня ♡</button><button id=ref aria-label="Обновить расписание">↻</button><button id=th aria-label="Сменить тему">☾</button></div>
 <div id=bn></div><main id=days></main><p id=ft></p><button id=install hidden>Установить приложение</button><button id=add aria-label="Добавить дело">+</button>
 <dialog id=dlg><b>Новое дело</b>
 <input id=tt type=text placeholder="Что нужно сделать">
@@ -117,7 +153,7 @@ function render(){
     st+=`<button class="dy${di===si?' on':''}${di===now?' td':''}" data-d="${di}"><small>${WD[d.getDay()]}</small><b>${d.getDate()}</b><i>${'•'.repeat(Math.min(its.length,3))}</i></button>`;
     if(mode==='day'&&di!==si)continue;
     if(mode==='week'&&i===6&&!its.length)continue;
-    h+=`<section class="day${di===now?' t':''}"><h3>${DN[d.getDay()]}<span>${f(d)}</span></h3>${its.map(x=>x.h).join('')||'<div class=free><img src="nopar.jpg" alt=""><span>ⲏⲉⲧ ⲡⲁⲣ ୭ ᵎᵎ 🧁</span></div>'}</section>`;
+    h+=`<section class="day${di===now?' t':''}"><h3>${DN[d.getDay()]}<span>${f(d)}</span></h3>${its.map(x=>x.h).join('')||'<div class=free><img class=pl src="nopar.jpg" alt=""><img class=pd src="nopar-dark.jpg" alt=""><span>ⲏⲉⲧ ⲡⲁⲣ ୭ ᵎᵎ 🧁</span></div>'}</section>`;
   }
   $('#strip').innerHTML=st;
   $('#md').innerHTML=`<button data-m=day class="${mode==='day'?'on':''}">день</button><button data-m=week class="${mode==='week'?'on':''}">неделя</button>`;
@@ -144,6 +180,10 @@ async function refresh(){
   render();
 }
 const shift=n=>{sel=new Date(sel);sel.setDate(sel.getDate()+n);render()};
+let theme=load('theme','light');
+function applyTheme(){const d=theme==='dark';document.documentElement.dataset.t=d?'dark':'';$('meta[name=theme-color]').content=d?'#25262a':'#ffffff';$('meta[name=color-scheme]').content=d?'dark':'light';$('#th').textContent=d?'☀':'☾'}
+$('#th').onclick=()=>{theme=theme==='dark'?'light':'dark';save('theme',theme);applyTheme()};
+applyTheme();
 $('#prev').onclick=()=>shift(-7);$('#next').onclick=()=>shift(7);
 $('#today').onclick=()=>{sel=new Date();sel.setHours(12,0,0,0);render()};$('#ref').onclick=refresh;
 $('#add').onclick=()=>{$('#dt').value=iso(sel);$('#dlg').showModal()};
