@@ -31,15 +31,16 @@ main{padding:6px 12px;display:grid;gap:16px;max-width:640px;margin:auto}
 .day h3{margin:2px 4px 6px;font-size:17px;color:var(--tx)}.day h3::before{content:"♡ ";color:var(--pk2)}
 .day h3 span{float:right;color:var(--mu);font-size:13px;font-weight:400}.day.t h3 span{color:var(--deep)}
 .it{position:relative;display:flex;gap:12px;align-items:center;padding:14px 12px;margin:8px 0;border-radius:22px;background:#fdecf2}
-.it.lk{background:#fdecf2}.it.sm{background:#fef3ec}.it.pr{background:#fdf8fa}.it.me{background:#fdfbfc}.it.new{background:#fefaec}
+.it.lk{background:#fdecf2}.it.sm{background:#fef3ec}.it.pr{background:#fbf3f6}.it.lc{background:#fbf6ee}.it.uz{background:#f6f4f5}.it.me{background:#fdfbfc}.it.new{background:#fefaec}
 .ic{flex:none;width:46px;height:46px;border-radius:15px;background:transparent;color:#3d3338;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:20px;line-height:1}
 .ic small{font-size:8px;font-weight:400;margin-top:2px}
 .ic small{color:#b9aeb3}
 .it.me .ic{font-size:22px;color:#e6a3bd}
 .bd{flex:1;min-width:0}.bd b{font-size:16px;font-weight:400}
 .cc{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0 3px}
-.cc span{font-size:11px;font-weight:400;border-radius:8px;padding:2px 8px;background:#fff;color:#c98aa5}
-.it.lk .cc span{color:#c98aa5}.it.sm .cc span{color:#d4a184}.it.pr .cc span{color:#bfa9b3}.it.me .cc span{background:#fdecf2}
+.cc span{font-size:12px;font-weight:400;border-radius:8px;padding:2px 8px;background:#fff;color:#c98aa5}
+.cc .r{font-weight:700;font-size:14px;color:#3d3338}.cc .ty{font-weight:700}
+.it.lk .ty{color:#d4789d}.it.sm .ty{color:#d08a63}.it.pr .ty{color:#a98ea0}.it.lc .ty{color:#b39a6e}.it.uz .ty{color:#9a9a9a}.it.me .cc span{background:#fdecf2}
 .bd u{text-decoration:none;font-size:11px;color:#c4a25a;font-weight:400;background:#fcf1cf;border-radius:8px;padding:1px 8px;margin-left:4px}
 .mu,.free,#ft{color:var(--mu)}.mu{font-size:12px}
 .free{text-align:center;padding:22px;background:#fdfbfc;border-radius:22px}.free::before{content:"✦ "}.free::after{content:" ✦"}
@@ -91,12 +92,15 @@ function parity(m){
 }
 const lessonsOn=(d,p)=>lessons.filter(l=>l.dayNumber===(d.getDay()||7)&&l.dateIn<=iso(d)&&iso(d)<=l.dateOut&&+l.isEven===+p);
 const tasksOn=d=>tasks.filter(t=>t.weekly?at(t.date).getDay()===d.getDay()&&t.date<=iso(d):t.date===iso(d));
-const kind=l=>({'Лек':'lk','Сем':'sm','Практ':'pr'}[l.disciplineType]||'');
-const lessonHtml=(l,n,now)=>`<div class="it ${kind(l)}${n?' new':''}${now?' now':''}"><div class=ic>${l.lessonNumber}<small>пара</small></div><div class=bd><b>${esc(l.discipline)}</b>${n?'<u>изменено</u>':''}<div class=cc><span>${l.timeIn}–${l.timeOut}</span><span>${esc(l.classroom)}</span><span>${esc(l.disciplineType)}</span></div><div class=mu>${esc(teacher(l))}</div></div></div>`;
+const kind=l=>({'Лек':'lk','Сем':'sm','Практ':'pr','ЛКОП':'lc','уч. зан.':'uz'}[l.disciplineType]||'');
+const TYPE={'Лек':'Лекция','Сем':'Семинар','Практ':'Практика','уч. зан.':'Учебное занятие','ЛКОП':'ЛКОП'};
+const typeName=l=>TYPE[l.disciplineType]||l.disciplineType||'';
+const lessonHtml=(l,n,now,num)=>`<div class="it ${kind(l)}${n?' new':''}${now?' now':''}"><div class=ic>${num}<small>пара</small></div><div class=bd><b>${esc(l.discipline)}</b>${n?'<u>изменено</u>':''}<div class=cc><span class=r>${esc(l.classroom)}</span><span>${l.timeIn}–${l.timeOut}</span><span class=ty>${esc(typeName(l))}</span></div><div class=mu>${esc(teacher(l))}</div></div></div>`;
 const taskHtml=t=>`<div class="it me"><div class=ic>♡</div><div class=bd><b>${esc(t.title)}</b><div class=cc><span>${t.time||'весь день'}</span>${t.weekly?'<span>каждую неделю</span>':''}</div></div><button class=x data-id="${t.id}">✕</button></div>`;
 const WD=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
 function dayItems(d,p,cs,now,tnow){
-  return [...lessonsOn(d,p).map(l=>({k:l.timeIn,h:lessonHtml(l,cs.has(l.idSchedule),iso(d)===now&&l.timeIn<=tnow&&tnow<l.timeOut)})),...tasksOn(d).map(t=>({k:t.time||'00:00',h:taskHtml(t)}))].sort((a,b)=>a.k.localeCompare(b.k));
+  const ls=lessonsOn(d,p).slice().sort((a,b)=>a.timeIn.localeCompare(b.timeIn));
+  return [...ls.map((l,i)=>({k:l.timeIn,h:lessonHtml(l,cs.has(l.idSchedule),iso(d)===now&&l.timeIn<=tnow&&tnow<l.timeOut,i+1)})),...tasksOn(d).map(t=>({k:t.time||'00:00',h:taskHtml(t)}))].sort((a,b)=>a.k.localeCompare(b.k));
 }
 function render(){
   week=monday(sel);

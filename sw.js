@@ -1,4 +1,4 @@
-const C = 'sched-v4';
+const C = 'sched-v5';
 const F = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'data/schedule.js', 'data/schedule.json'];
 
 const put = (req, res) => { if (res && res.ok) caches.open(C).then(c => c.put(req, res)).catch(() => {}) };
@@ -24,7 +24,7 @@ self.addEventListener('fetch', e => {
   // Страница: сначала интернет, офлайн — из кэша.
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req).then(r => { put(req, r.clone()); return r })
+      fetch(req, { cache: 'no-cache' }).then(r => { put(req, r.clone()); return r })
         .catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
     );
     return;
@@ -37,7 +37,7 @@ self.addEventListener('fetch', e => {
       ? 'window.SCHEDULE_BASELINE = { lessons: [] };'
       : '{"lessons":[]}';
     e.respondWith(
-      fetch(req).then(r => { put(req, r.clone()); return r })
+      fetch(req, { cache: 'no-cache' }).then(r => { put(req, r.clone()); return r })
         .catch(() => caches.match(req).then(r => r || new Response(fallback, { headers: { 'Content-Type': isJs ? 'text/javascript' : 'application/json' } })))
     );
     return;
