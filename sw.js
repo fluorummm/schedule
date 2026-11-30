@@ -1,4 +1,4 @@
-const C = 'sched-v21';
+const C = 'sched-v22';
 const F = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'nopar.jpg', 'nopar-dark.jpg', 'bg-phone.jpg', 'bg-pc.jpg', 'sleep.gif', 'pal.gif', 'pal.png', 'data/schedule.js', 'data/schedule.json'];
 
 const put = (req, res) => { if (res && res.ok) caches.open(C).then(c => c.put(req, res)).catch(() => {}) };
