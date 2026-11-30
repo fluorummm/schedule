@@ -57,6 +57,7 @@ function applyLooks(){
   document.documentElement.dataset.dbg=dbgs!=='flat'&&dbgs!=='own'?'y':(dbgs==='own'&&/^data:image\//.test(ownBg)?'y':'');
   r.setProperty('--dac',dacc);
   document.documentElement.dataset.anim=animL;
+  const sb=document.querySelector('#sb img');if(sb)sb.src=(animL==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches)?'pal.png':'pal.gif';
 }
 applyBg();applyAcc();applyLooks();
 </script>
@@ -267,7 +268,6 @@ html[data-t=dark] .bt.on{box-shadow:0 0 0 3px #cbc4bc}
 html[data-t=dark] .mini{background:#2f3035}
 @media (prefers-reduced-motion:reduce){#add,.it.now::after,.zz{animation:none}#days.ent .it,#days.ent .free,#days.ent .prg{animation:none}}
 html[data-anim=low] #add,html[data-anim=low] .it.now,html[data-anim=low] .it.now::after,html[data-anim=low] .zz,html[data-anim=low] #days.ent .it,html[data-anim=low] #days.ent .free,html[data-anim=low] #days.ent .prg,html[data-anim=low] #days.sw,html[data-anim=low] #add.pop,html[data-anim=low] #strip.ent .dy,html[data-anim=low] dialog[open]{animation:none!important}
-html[data-anim=off] #sb img{animation:none!important;filter:none}
 html[data-anim=off] *,html[data-anim=off] *::before,html[data-anim=off] *::after{animation:none!important;transition:none!important}
 /* настройки: строки и контролы */
 .sl{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mu);margin:8px 0}
