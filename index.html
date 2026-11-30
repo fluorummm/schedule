@@ -1,0 +1,120 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2f6fed"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Расписание"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<title>Расписание</title>
+<style>
+:root{--bg:#eef1f7;--cd:#fff;--tx:#161b29;--mu:#667089;--ac:#2f6fed;--ln:#dde2ee;--nw:#fff0c2;--me:#e4f5ea;--lk:#5b5bd6;--sm:#0f9d8a;--pr:#d9822b}
+@media(prefers-color-scheme:dark){:root{--bg:#0f121a;--cd:#181d28;--tx:#e8ebf3;--mu:#8d96ac;--ac:#6c9bff;--ln:#283043;--nw:#3a3114;--me:#17301f;--lk:#8b8bff;--sm:#3fcdb8;--pr:#f0a35a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,sans-serif;padding-bottom:90px}
+header{position:sticky;top:0;z-index:5;display:flex;gap:6px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:var(--bg);border-bottom:1px solid var(--ln)}
+#wk{flex:1;text-align:center}#wk b{display:block}#wk small{color:var(--mu)}
+button{font:inherit;color:var(--tx);background:var(--cd);border:1px solid var(--ln);border-radius:10px;padding:8px 12px}
+main{padding:10px;display:grid;gap:10px;max-width:640px;margin:auto}
+.day{background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:10px 12px}
+.day.t{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.day h3{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between}.day h3 span{color:var(--mu);font-weight:400}
+.it{display:flex;gap:10px;padding:8px;margin:4px 0;border-radius:8px;border:1px solid var(--ln);border-left:4px solid var(--mu)}
+.it.lk{border-left-color:var(--lk)}.it.sm{border-left-color:var(--sm)}.it.pr{border-left-color:var(--pr)}
+.it.new{background:var(--nw)}.it.me{background:var(--me);border-left-color:var(--ac)}
+.it.now{outline:2px solid var(--ac);outline-offset:-2px}
+.tm{min-width:46px;font-weight:600;font-variant-numeric:tabular-nums}.tm span{color:var(--mu);font-weight:400}
+.bd{flex:1}.bd i{font-style:normal;font-size:12px;color:var(--mu)}
+.bd u{text-decoration:none;font-size:12px;color:#b26a00;font-weight:600}.mu,.free,#ft{color:var(--mu)}
+.x{border:0;background:none;color:var(--mu);padding:0 6px}
+.bn{margin:10px;padding:10px 12px;border-radius:12px;background:var(--nw);color:#3b2f00}.bn button{margin-left:6px;padding:4px 10px}
+#ft{text-align:center;font-size:12px;padding:10px}
+#install:not([hidden]){display:block;margin:0 auto 10px}
+#add{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:28px;font-size:30px;line-height:1;background:var(--ac);color:#fff;border:0;box-shadow:0 4px 12px #0004}
+dialog{border:0;border-radius:16px;padding:16px;background:var(--cd);color:var(--tx);width:min(92vw,360px)}
+dialog input[type=text],dialog input[type=date],dialog input[type=time]{display:block;width:100%;margin:6px 0 10px;padding:9px;font:inherit;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx)}
+</style></head><body>
+<header><button id=prev aria-label="Предыдущая неделя">‹</button><div id=wk></div><button id=next aria-label="Следующая неделя">›</button><button id=today>Сегодня</button><button id=ref aria-label="Обновить расписание">↻</button></header>
+<div id=bn></div><main id=days></main><p id=ft></p><button id=install hidden>Установить приложение</button><button id=add aria-label="Добавить дело">+</button>
+<dialog id=dlg><b>Новое дело</b>
+<input id=tt type=text placeholder="Что нужно сделать">
+<input id=dt type=date><input id=tm type=time>
+<label><input id=wl type=checkbox> Повторять каждую неделю</label>
+<p style="display:flex;gap:8px;justify-content:flex-end"><button id=cn>Отмена</button><button id=sv>Сохранить</button></p></dialog>
+<script src="data/schedule.js"></script><script>
+const $=s=>document.querySelector(s),D=864e5,DN=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const at=s=>new Date(s+'T12:00:00');
+const monday=d=>{d=new Date(d);d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d};
+const load=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const BASE=(typeof SCHEDULE_BASELINE!=='undefined'&&SCHEDULE_BASELINE)||{lessons:[]};
+let lessons=load('lessons',null),tasks=load('tasks',[]),changes=load('changes',null),updated=load('updated',''),checked=load('checked',0),week=monday(new Date());
+// Если в браузере ещё нет данных (или встроенная версия новее), берём расписание из data/schedule.js.
+if(!Array.isArray(lessons)||!lessons.length||(BASE.updated&&(!updated||BASE.updated>updated))){lessons=Array.isArray(BASE.lessons)?BASE.lessons:[];updated=BASE.updated||updated}
+const fp=l=>[l.dayNumber,l.lessonNumber,l.timeIn,l.discipline,l.disciplineType,l.classroom,l.teacherF,l.dateIn,l.dateOut,l.isEven].join('|');
+const ini=s=>s?s[0]+'.':'';
+const teacher=l=>[l.teacherF,ini(l.teacherN)+ini(l.teacherO)].join(' ').trim();
+// 1 = нечётная неделя, 2 = чётная; точка отсчёта — самая ранняя неделя в данных
+function parity(m){
+  if(!lessons.length)return 1;
+  const target=monday(m).getTime();
+  let best=lessons[0],dist=Infinity;
+  for(const l of lessons){const d=Math.abs(monday(at(l.dateIn)).getTime()-target);if(d<dist){dist=d;best=l}}
+  const e=+best.isEven||1,w=Math.round((target-monday(at(best.dateIn)).getTime())/(7*D));
+  return w%2===0?e:3-e;
+}
+const lessonsOn=(d,p)=>lessons.filter(l=>l.dayNumber===(d.getDay()||7)&&l.dateIn<=iso(d)&&iso(d)<=l.dateOut&&+l.isEven===+p);
+const tasksOn=d=>tasks.filter(t=>t.weekly?at(t.date).getDay()===d.getDay()&&t.date<=iso(d):t.date===iso(d));
+const kind=l=>({'Лек':'lk','Сем':'sm','Практ':'pr'}[l.disciplineType]||'');
+const lessonHtml=(l,n,now)=>`<div class="it ${kind(l)}${n?' new':''}${now?' now':''}"><div class=tm>${l.timeIn}<br><span>${l.timeOut}</span></div><div class=bd><b>${esc(l.discipline)}</b> <i>${esc(l.disciplineType)}</i>${n?' <u>изменено</u>':''}<div class=mu>${esc(l.classroom)} · ${esc(teacher(l))}</div></div></div>`;
+const taskHtml=t=>`<div class="it me"><div class=tm>${t.time||'•'}</div><div class=bd><b>${esc(t.title)}</b>${t.weekly?' <i>каждую неделю</i>':''}</div><button class=x data-id="${t.id}">✕</button></div>`;
+function render(){
+  const p=parity(week),end=new Date(week);end.setDate(end.getDate()+6);
+  const f=d=>d.toLocaleDateString('ru',{day:'numeric',month:'short'}),now=iso(new Date()),tnow=new Date().toTimeString().slice(0,5);
+  $('#wk').innerHTML=`<b>${f(week)} – ${f(end)}</b><small>${p===2?'чётная':'нечётная'} неделя</small>`;
+  const cs=new Set(changes?changes.ids:[]),nch=changes?changes.ids.length+changes.removed:0;
+  $('#bn').innerHTML=nch?`<div class=bn>Расписание обновилось: изменено ${changes.ids.length}, убрано ${changes.removed} <button id=ok>Понятно</button></div>`:'';
+  if(nch)$('#ok').onclick=()=>{changes=null;save('changes',null);render()};
+  let h='';
+  for(let i=0;i<7;i++){
+    const d=new Date(week);d.setDate(d.getDate()+i);
+    const its=[...lessonsOn(d,p).map(l=>({k:l.timeIn,h:lessonHtml(l,cs.has(l.idSchedule),iso(d)===now&&l.timeIn<=tnow&&tnow<l.timeOut)})),...tasksOn(d).map(t=>({k:t.time||'00:00',h:taskHtml(t)}))].sort((a,b)=>a.k.localeCompare(b.k));
+    if(i===6&&!its.length)continue;
+    h+=`<section class="day${iso(d)===now?' t':''}"><h3>${DN[d.getDay()]}<span>${f(d)}</span></h3>${its.map(x=>x.h).join('')||'<div class=free>Свободно</div>'}</section>`;
+  }
+  $('#days').innerHTML=h;
+  const upd=updated&&!isNaN(new Date(updated))?new Date(updated):null,off=navigator.onLine?'':' · офлайн';
+  $('#ft').textContent=checked?'Проверено: '+new Date(checked).toLocaleString('ru',{dateStyle:'short',timeStyle:'short'})+(upd?' · данные от '+upd.toLocaleDateString('ru'):'')+off:upd?'Данные от '+upd.toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'})+off:'Расписание не загружено: открой приложение с интернетом';
+}
+async function refresh(){
+  // При открытии файла с диска fetch запрещён браузером — показываем встроенные данные.
+  if(location.protocol==='file:'){render();return}
+  try{
+    const r=await fetch('data/schedule.json',{cache:'no-store'});if(!r.ok)throw 0;
+    const d=await r.json(),nl=Array.isArray(d)?d:d.lessons||[];
+    checked=Date.now();save('checked',checked);
+    if(nl.length){
+      if(lessons.length){
+        const old=new Map(lessons.map(l=>[l.idSchedule,fp(l)])),ids=new Set(nl.map(l=>l.idSchedule));
+        const ch=nl.filter(l=>old.get(l.idSchedule)!==fp(l)).map(l=>l.idSchedule),rm=[...old.keys()].filter(i=>!ids.has(i)).length;
+        if(ch.length||rm){changes={ids:ch,removed:rm};save('changes',changes)}
+      }
+      lessons=nl;updated=d.updated||'';save('lessons',lessons);save('updated',updated);
+    }
+  }catch(e){}
+  render();
+}
+const shift=n=>{week=new Date(week);week.setDate(week.getDate()+n);render()};
+$('#prev').onclick=()=>shift(-7);$('#next').onclick=()=>shift(7);
+$('#today').onclick=()=>{week=monday(new Date());render()};$('#ref').onclick=refresh;
+$('#add').onclick=()=>{$('#dt').value=iso(new Date());$('#dlg').showModal()};
+$('#cn').onclick=()=>$('#dlg').close();
+$('#sv').onclick=()=>{const title=$('#tt').value.trim(),date=$('#dt').value;if(!title||!date)return;tasks.push({id:Date.now(),title,date,time:$('#tm').value,weekly:$('#wl').checked});save('tasks',tasks);$('#tt').value='';$('#dlg').close();render()};
+$('#days').onclick=e=>{const b=e.target.closest('.x');if(b&&confirm('Удалить дело?')){tasks=tasks.filter(t=>String(t.id)!==b.dataset.id);save('tasks',tasks);render()}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+addEventListener('online',refresh);
+if(location.protocol!=='file:')setInterval(()=>{if(!document.hidden&&navigator.onLine)refresh()},15*60*1000);
+let installEvt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('#install').hidden=false});
+$('#install').onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice;installEvt=null;$('#install').hidden=true};
+addEventListener('appinstalled',()=>{$('#install').hidden=true});
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').then(r=>setInterval(()=>r.update().catch(()=>{}),60*60*1000)).catch(()=>{});
+render();refresh();
+</script></body></html>
