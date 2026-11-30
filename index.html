@@ -494,7 +494,7 @@ async function refresh(){
   await hp;
   render();
 }
-const shift=(n,anim)=>{if(mode==='hw')return;sel=new Date(sel);sel.setDate(sel.getDate()+n);render();if(anim){const m=$('#days');m.classList.remove('sw');m.style.setProperty('--sx',(n>0?32:-32)+'px');void m.offsetWidth;m.classList.add('sw')}};
+const shift=(n,anim)=>{if(mode==='hw')return;sel=new Date(sel);sel.setDate(sel.getDate()+n);if(hsun&&sel.getDay()===0)sel.setDate(sel.getDate()+(n>0?1:-1));render();if(anim){const m=$('#days');m.classList.remove('sw');m.style.setProperty('--sx',(n>0?32:-32)+'px');void m.offsetWidth;m.classList.add('sw')}};
 let theme=load('theme','light');
 const effTheme=()=>tha==='auto'?((new Date().getHours()>=20||new Date().getHours()<8)?'dark':'light'):theme;
 function applyTheme(){const d=effTheme()==='dark';document.documentElement.dataset.t=d?'dark':'';$('meta[name=theme-color]').content=d?'#25262a':'#ffffff';$('meta[name=color-scheme]').content=d?'dark':'light';$('#th').textContent=d?'☀':'☾';applyLooks()}
