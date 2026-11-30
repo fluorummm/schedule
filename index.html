@@ -201,7 +201,8 @@ html[data-t=dark] dialog textarea{background:#25262a;color:#dad5d1}
 html[data-t=dark] #hws{background:#cbc4bc;color:#25262a}html[data-t=dark] #hwn{color:#b8a67a}
 
 /* ===== анимации и украшения ===== */
-html{overscroll-behavior-y:contain}
+html{overscroll-behavior:contain;overflow-x:clip}
+body{overflow-x:clip}
 @keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 #days.ent .it,#days.ent .free,#days.ent .prg{animation:up .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}
 @keyframes br{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
@@ -496,7 +497,7 @@ async function refresh(){
   await hp;
   render();
 }
-const shift=(n,anim)=>{if(mode==='hw')return;sel=new Date(sel);sel.setDate(sel.getDate()+n);if(hsun&&sel.getDay()===0)sel.setDate(sel.getDate()+(n>0?1:-1));render();if(anim){const m=$('#days');m.classList.remove('sh');m.style.setProperty('--sx',(n>0?32:-32)+'px');void m.offsetWidth;m.classList.add('sh')}};
+const shift=(n,anim)=>{if(mode==='hw')return;sel=new Date(sel);sel.setDate(sel.getDate()+n);if(hsun&&sel.getDay()===0)sel.setDate(sel.getDate()+(n>0?1:-1));render();if(anim){const m=$('#days');m.classList.remove('sh');m.style.setProperty('--sx',(n>0?18:-18)+'px');void m.offsetWidth;m.classList.add('sh')}};
 let theme=load('theme','light');
 const effTheme=()=>tha==='auto'?((new Date().getHours()>=20||new Date().getHours()<8)?'dark':'light'):theme;
 function applyTheme(){const d=effTheme()==='dark';document.documentElement.dataset.t=d?'dark':'';$('meta[name=theme-color]').content=d?'#25262a':'#ffffff';$('meta[name=color-scheme]').content=d?'dark':'light';$('#th').textContent=d?'☀':'☾';applyLooks()}
