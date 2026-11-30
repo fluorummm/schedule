@@ -440,6 +440,7 @@ function dayItems(d,p,cs,now,tnow){
 }
 function render(){
   week=monday(sel);
+  if(hsun&&sel.getDay()===0){sel=new Date(sel);sel.setDate(sel.getDate()+1)}
   const p=parity(week),end=new Date(week);end.setDate(end.getDate()+6);
   const f=d=>d.toLocaleDateString('ru',{day:'numeric',month:'short'}),now=iso(new Date()),tnow=new Date().toTimeString().slice(0,5),si=iso(sel);
   $('#wk').innerHTML=`${f(week)} – ${f(end)}<small>${p===2?'чётная':'нечётная'} неделя</small>`;
@@ -470,7 +471,7 @@ function render(){
    if(vk!==lastVk){lastVk=vk;dd.querySelectorAll('.it,.free,.prg').forEach((e,i)=>e.style.setProperty('--i',Math.min(i,10)));dd.classList.add('ent')}else dd.classList.remove('ent');
    $('#strip').classList.toggle('ent',dd.classList.contains('ent'))}
   const upd=updated&&!isNaN(new Date(updated))?new Date(updated):null,off=navigator.onLine?'':' · офлайн';
-  const semEnd=lessons.reduce((m,l)=>l.dateOut>m?l.dateOut:m,''),semLeft=semEnd?Math.max(0,Math.ceil((at(semEnd)-new Date())/D)):null;
+  const semEnd=lessons.reduce((m,l)=>l.dateOut>m?l.dateOut:m,''),semLeft=semEnd?Math.max(0,Math.round((at(semEnd)-at(iso(new Date())))/D)):null;
   $('#ft').textContent=(semLeft?'до конца семестра '+semLeft+' дн · ':'')+(checked?'Проверено: '+new Date(checked).toLocaleString('ru',{dateStyle:'short',timeStyle:'short'})+(upd?' · данные от '+upd.toLocaleDateString('ru'):'')+off:upd?'Данные от '+upd.toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'})+off:'Расписание не загружено: открой приложение с интернетом');
 }
 async function refresh(){
