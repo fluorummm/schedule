@@ -60,12 +60,12 @@ dialog input[type=checkbox]{accent-color:var(--pk2)}
 #sv{background:#fdecf2;color:#d98cad}
 
 /* тёмная тема: Warm Gray 2 C #cbc4bc, Night Owl #7a797f, Tuxedo #25262a, Anthracite #29282d, Quiet Shade #66676c, White Sand #dad5d1 */
-/* светлая тема: фон-картинка; на широком экране (ландшафт) она повёрнута на 90° */
-html:not([data-t=dark]){background:#f7eaf1;--mu:#a3949b}
-html:not([data-t=dark])::before{content:"";position:fixed;z-index:-1;top:0;left:0;width:100%;height:100%;background:#f7eaf1 url(bg.jpg) center/cover no-repeat;pointer-events:none}
-@media (orientation:landscape){html:not([data-t=dark])::before{width:100vh;height:100vw;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}}
+/* светлая тема: фон-картинка (телефон — вертикальная, ПК/ландшафт — широкая) */
+html:not([data-t=dark]){background:#e6e3e2;--mu:#857a80}
+html:not([data-t=dark])::before{content:"";position:fixed;z-index:-1;top:0;left:0;width:100%;height:100%;background:#e6e3e2 url(bg-phone.jpg) center/cover no-repeat;pointer-events:none}
+@media (orientation:landscape){html:not([data-t=dark])::before{background-image:url(bg-pc.jpg)}}
 html:not([data-t=dark]) body{background:transparent}
-html:not([data-t=dark]) header{background:#ffffff59;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html:not([data-t=dark]) header{position:static;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
 html:not([data-t=dark]) .dy:not(.on){background:#ffffff73}
 html:not([data-t=dark]) #ft{text-shadow:0 0 6px #fff}
 html[data-t=dark]{color-scheme:dark;--pk:#cbc4bc;--pk2:#7a797f;--bg:#25262a;--tx:#dad5d1;--mu:#7a797f;--deep:#cbc4bc}
