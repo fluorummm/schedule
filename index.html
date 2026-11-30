@@ -24,6 +24,7 @@ let bgSel=hl('bg','rabbit'),ownBg=hl('bgc',''),accSel=hl('acc','pink');
 function applyBg(){
   const id=BGS[bgSel]&&(bgSel!=='own'||ownBg)?bgSel:'rabbit',r=document.documentElement.style;
   const b=id==='own'?{p:'url("'+ownBg+'")'}:BGS[id];
+  if(id==='own'&&!/^data:image\//.test(ownBg)){r.setProperty('--bgp',BGS.rabbit.p);r.setProperty('--bgl',BGS.rabbit.l);return}
   r.setProperty('--bgp',b.p);r.setProperty('--bgl',b.l||b.p);
 }
 function applyAcc(){const a=(ACC[accSel]||ACC.pink).c,r=document.documentElement.style;a.forEach((v,i)=>r.setProperty('--ac'+(i+1),v))}
@@ -51,7 +52,7 @@ function applyLooks(){
   const dark=document.documentElement.dataset.t==='dark',src=dark?CTD:CT0;
   for(const k in src)r.setProperty('--c-'+k,ctyp[k]||src[k]);
   r.setProperty('--bblur',bblur+'px');r.setProperty('--bbri',bbri+'%');
-  r.setProperty('--dbgi',dbgs==='own'&&ownBg?'url("'+ownBg+'")':(DBGS[dbgs]&&DBGS[dbgs].g)||'none');
+  r.setProperty('--dbgi',dbgs==='own'&&/^data:image\//.test(ownBg)?'url("'+ownBg+'")':(DBGS[dbgs]&&DBGS[dbgs].g)||'none');
   r.setProperty('--dac',dacc);
   document.documentElement.dataset.anim=animL;
 }
@@ -123,6 +124,7 @@ html:not([data-t=dark]) body{background:transparent}
 html:not([data-t=dark]) header{position:relative;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
 html:not([data-t=dark]) .dy:not(.on){background:#ffffff73}
 html:not([data-t=dark]) #ft{text-shadow:0 0 6px #fff}
+html[data-t=dark] body{background:transparent}
 html[data-t=dark]{color-scheme:dark;--pk:var(--dac,#cbc4bc);--pk2:color-mix(in srgb,var(--dac,#cbc4bc) 50%,#25262a);--bg:#25262a;--tx:#dad5d1;--mu:color-mix(in srgb,var(--dac,#cbc4bc) 50%,#25262a);--deep:var(--dac,#cbc4bc)}
 html[data-t=dark] ::selection{background:var(--dac);color:#25262a}
 html[data-t=dark] button{background:#2f3035;color:#cbc4bc}
@@ -260,6 +262,7 @@ html[data-anim=off] *,html[data-anim=off] *::before,html[data-anim=off] *::after
 .seg button.on{background:var(--pk);color:var(--deep)}
 .stl{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tx);margin:9px 0;cursor:pointer}
 #nxt{font-size:12px;padding:4px 12px;border-radius:14px;background:#ffffff80;display:table;margin:0 auto 8px;color:var(--deep);font-weight:700}
+#nxt[hidden]{display:none}
 html[data-t=dark] #nxt{background:#2f3035;color:var(--deep)}
 </style></head><body>
 <canvas id=fx></canvas><div id=toast></div>
@@ -670,7 +673,10 @@ function renderSd(){
   const rb=document.createElement('button');rb.id='ctrs';rb.textContent='сбросить цвета';ct.appendChild(rb);
   $('#bblr').value=bblur;$('#bbrr').value=bbri;$('#copr').value=cop;$('#radr').value=rad;
   seg('#densb',dens);seg('#fszb',fsz);seg('#ffb',ff);seg('#fxsb',fxSel);seg('#anmb',animL);seg('#confb',confT);
-  $('#sndc').checked=sndOn;$('#nxtc').checked=nxtOn;$('#ntfc').checked=ntf;
+  $('#sndc').checked=sndOn;$('#nxtc').checked=nxtOn;
+  const nperm='Notification' in window?Notification.permission:'unsupported';
+  if(ntf&&nperm==='denied'){ntf=false;save('ntf',ntf)}
+  $('#ntfc').checked=ntf&&nperm!=='unsupported'&&nperm!=='denied';
   $('#bgdel').hidden=!ownBg;
 }
 // ползунки
@@ -698,6 +704,8 @@ $('#ntfc').onchange=async e=>{
   if(ntf&&'Notification' in window&&Notification.permission==='default'){
     const p=await Notification.requestPermission();
     if(p!=='granted'){ntf=false;save('ntf',ntf);e.target.checked=false;toast('браузер не дал разрешение на уведомления')}
+  }else if(ntf&&('Notification' in window?Notification.permission!=='granted':true)){
+    ntf=false;save('ntf',ntf);e.target.checked=false;toast('уведомления недоступны или запрещены в браузере');
   }
   if(ntf)checkNtf();
 };
