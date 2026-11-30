@@ -1,35 +1,63 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2f6fed"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Расписание"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#fcfbfc"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Расписание"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <title>Расписание</title>
 <style>
-:root{--bg:#eef1f7;--cd:#fff;--tx:#161b29;--mu:#667089;--ac:#2f6fed;--ln:#dde2ee;--nw:#fff0c2;--me:#e4f5ea;--lk:#5b5bd6;--sm:#0f9d8a;--pr:#d9822b}
-@media(prefers-color-scheme:dark){:root{--bg:#0f121a;--cd:#181d28;--tx:#e8ebf3;--mu:#8d96ac;--ac:#6c9bff;--ln:#283043;--nw:#3a3114;--me:#17301f;--lk:#8b8bff;--sm:#3fcdb8;--pr:#f0a35a}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,sans-serif;padding-bottom:90px}
-header{position:sticky;top:0;z-index:5;display:flex;gap:6px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:var(--bg);border-bottom:1px solid var(--ln)}
-#wk{flex:1;text-align:center}#wk b{display:block}#wk small{color:var(--mu)}
-button{font:inherit;color:var(--tx);background:var(--cd);border:1px solid var(--ln);border-radius:10px;padding:8px 12px}
-main{padding:10px;display:grid;gap:10px;max-width:640px;margin:auto}
-.day{background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:10px 12px}
-.day.t{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
-.day h3{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between}.day h3 span{color:var(--mu);font-weight:400}
-.it{display:flex;gap:10px;padding:8px;margin:4px 0;border-radius:8px;border:1px solid var(--ln);border-left:4px solid var(--mu)}
-.it.lk{border-left-color:var(--lk)}.it.sm{border-left-color:var(--sm)}.it.pr{border-left-color:var(--pr)}
-.it.new{background:var(--nw)}.it.me{background:var(--me);border-left-color:var(--ac)}
-.it.now{outline:2px solid var(--ac);outline-offset:-2px}
-.tm{min-width:46px;font-weight:600;font-variant-numeric:tabular-nums}.tm span{color:var(--mu);font-weight:400}
-.bd{flex:1}.bd i{font-style:normal;font-size:12px;color:var(--mu)}
-.bd u{text-decoration:none;font-size:12px;color:#b26a00;font-weight:600}.mu,.free,#ft{color:var(--mu)}
-.x{border:0;background:none;color:var(--mu);padding:0 6px}
-.bn{margin:10px;padding:10px 12px;border-radius:12px;background:var(--nw);color:#3b2f00}.bn button{margin-left:6px;padding:4px 10px}
-#ft{text-align:center;font-size:12px;padding:10px}
-#install:not([hidden]){display:block;margin:0 auto 10px}
-#add{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:28px;font-size:30px;line-height:1;background:var(--ac);color:#fff;border:0;box-shadow:0 4px 12px #0004}
-dialog{border:0;border-radius:16px;padding:16px;background:var(--cd);color:var(--tx);width:min(92vw,360px)}
-dialog input[type=text],dialog input[type=date],dialog input[type=time]{display:block;width:100%;margin:6px 0 10px;padding:9px;font:inherit;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx)}
+@font-face{font-family:"TT Chocolates";src:url("fonts/TTChocolates-Regular.otf") format("opentype");font-weight:400;font-display:swap}
+@font-face{font-family:"TT Chocolates";src:url("fonts/TTChocolates-Bold.otf") format("opentype");font-weight:700;font-display:swap}
+:root{--pk:#f6bcd0;--pk2:#f2a9c3;--bg:#fcfbfc;--tx:#6a5d65;--mu:#b9acb4;--deep:#d4789d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 "TT Chocolates",ui-rounded,system-ui,sans-serif;padding-bottom:100px}
+header{position:sticky;top:0;z-index:5;padding:calc(10px + env(safe-area-inset-top)) 12px 8px;background:var(--bg)}
+.top{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px}
+#wk{background:#fbe4ec;color:#cf6b92;font-weight:700;border-radius:22px;padding:7px 20px;text-align:center;line-height:1.25}
+#wk small{display:block;font-size:11px;font-weight:400;color:#d99ab3}
+button{font:inherit;font-weight:700;color:var(--deep);background:#fff;border:0;border-radius:16px;padding:8px 14px}
+button:active{transform:scale(.96)}
+.rb{width:38px;height:38px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none;background:#f6f1f4}
+#strip{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;max-width:640px;margin:auto}
+.dy{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 6px;border-radius:22px;background:#f6f1f4;color:var(--mu);min-width:0}
+.dy small{font-size:11px;font-weight:400}
+.dy b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff;color:var(--mu);font-size:14px}
+.dy i{font-style:normal;font-size:9px;line-height:6px;height:6px;color:var(--pk2);letter-spacing:1px}
+.dy.td b{box-shadow:inset 0 0 0 2px var(--pk)}
+.dy.on{background:var(--pk);color:#b9577f}.dy.on b{color:var(--deep);box-shadow:none}.dy.on i{color:#fff}
+.chips{display:flex;gap:8px;align-items:center;padding:6px 12px;max-width:640px;margin:auto}
+#md{display:flex;gap:6px;flex:1}
+.chips button{padding:6px 14px;border-radius:18px;font-size:13px;color:var(--mu);background:#f6f1f4}
+#md button.on{background:var(--pk);color:#b9577f}
+main{padding:6px 12px;display:grid;gap:16px;max-width:640px;margin:auto}
+.day h3{margin:2px 4px 6px;font-size:17px;color:var(--tx)}.day h3::before{content:"♡ ";color:var(--pk2)}
+.day h3 span{float:right;color:var(--mu);font-size:13px;font-weight:400}.day.t h3 span{color:var(--deep)}
+.it{position:relative;display:flex;gap:12px;align-items:center;padding:12px;margin:8px 0;border-radius:22px;background:#f9f1f4}
+.it.lk{background:#f3f0fb}.it.sm{background:#edf7f3}.it.me{background:#fff;box-shadow:inset 0 0 0 1.5px #f3e6ec}.it.new{background:#fdf6df}
+.ic{flex:none;width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#f9c9da,#f2a9c3);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:18px;line-height:1}
+.ic small{font-size:8px;font-weight:400;margin-top:2px}
+.it.lk .ic{background:linear-gradient(135deg,#d5cdf5,#bdb0ec)}.it.sm .ic{background:linear-gradient(135deg,#c9ecdf,#a9dcc8)}
+.it.me .ic{background:linear-gradient(135deg,#e3dcfa,#cdc1f3);font-size:22px}
+.bd{flex:1;min-width:0}.bd b{font-size:15px}
+.cc{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0 3px}
+.cc span{font-size:11px;font-weight:700;border-radius:8px;padding:2px 8px;background:#fff;color:#df8aa9}
+.it.lk .cc span{color:#9183d8}.it.sm .cc span{color:#5fb89c}.it.me .cc span{background:#f9f1f4}
+.bd u{text-decoration:none;font-size:11px;color:#b88a2e;font-weight:700;background:#fbeab8;border-radius:8px;padding:1px 8px;margin-left:4px}
+.mu,.free,#ft{color:var(--mu)}.mu{font-size:12px}
+.free{text-align:center;padding:22px;background:#f9f1f4;border-radius:22px}.free::before{content:"✦ "}.free::after{content:" ✦"}
+.it.now{outline:2px solid var(--pk);outline-offset:-2px}
+.it.now::after{content:"сейчас ♡";position:absolute;top:-10px;right:14px;background:var(--pk);color:#b9577f;font-size:11px;font-weight:700;padding:1px 10px;border-radius:10px}
+.x{background:none;color:var(--mu);padding:0 6px}
+.bn{margin:8px 12px;padding:12px 14px;border-radius:20px;background:#fdf6df;color:#8a6a1f}.bn button{margin-left:6px;padding:4px 12px}
+#ft{text-align:center;font-size:12px;padding:12px}#ft::after{content:" ♡"}
+#install:not([hidden]){display:block;margin:0 auto 12px}
+#add{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;font-size:32px;line-height:1;padding:0;background:linear-gradient(135deg,#f9c9da,#f2a9c3);color:#fff;box-shadow:0 6px 16px #f2a9c36e}
+dialog{border:0;border-radius:28px;padding:18px;background:#fff;color:var(--tx);width:min(92vw,360px);box-shadow:0 14px 40px #f2a9c35a}
+dialog::backdrop{background:#fbe4ec88}
+dialog b{color:var(--deep);font-size:17px}
+dialog input[type=text],dialog input[type=date],dialog input[type=time]{display:block;width:100%;margin:8px 0 12px;padding:11px;font:inherit;border:0;border-radius:14px;background:#f9f1f4;color:var(--tx)}
+dialog input[type=checkbox]{accent-color:var(--pk2)}
+#sv{background:var(--pk);color:#b9577f}
 </style></head><body>
-<header><button id=prev aria-label="Предыдущая неделя">‹</button><div id=wk></div><button id=next aria-label="Следующая неделя">›</button><button id=today>Сегодня</button><button id=ref aria-label="Обновить расписание">↻</button></header>
+<header><div class=top><button id=prev class=rb aria-label="Предыдущая неделя"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div id=wk></div><button id=next class=rb aria-label="Следующая неделя"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div><div id=strip></div></header><div class=chips><span id=md></span><button id=today>сегодня ♡</button><button id=ref aria-label="Обновить расписание">↻</button></div>
 <div id=bn></div><main id=days></main><p id=ft></p><button id=install hidden>Установить приложение</button><button id=add aria-label="Добавить дело">+</button>
 <dialog id=dlg><b>Новое дело</b>
 <input id=tt type=text placeholder="Что нужно сделать">
@@ -48,6 +76,7 @@ const BASE=(typeof SCHEDULE_BASELINE!=='undefined'&&SCHEDULE_BASELINE)||{lessons
 let lessons=load('lessons',null),tasks=load('tasks',[]),changes=load('changes',null),updated=load('updated',''),checked=load('checked',0),week=monday(new Date());
 // Если в браузере ещё нет данных (или встроенная версия новее), берём расписание из data/schedule.js.
 if(!Array.isArray(lessons)||!lessons.length||(BASE.updated&&(!updated||BASE.updated>updated))){lessons=Array.isArray(BASE.lessons)?BASE.lessons:[];updated=BASE.updated||updated}
+let sel=new Date(),mode=load('mode','day');sel.setHours(12,0,0,0);
 const fp=l=>[l.dayNumber,l.lessonNumber,l.timeIn,l.discipline,l.disciplineType,l.classroom,l.teacherF,l.dateIn,l.dateOut,l.isEven].join('|');
 const ini=s=>s?s[0]+'.':'';
 const teacher=l=>[l.teacherF,ini(l.teacherN)+ini(l.teacherO)].join(' ').trim();
@@ -63,22 +92,31 @@ function parity(m){
 const lessonsOn=(d,p)=>lessons.filter(l=>l.dayNumber===(d.getDay()||7)&&l.dateIn<=iso(d)&&iso(d)<=l.dateOut&&+l.isEven===+p);
 const tasksOn=d=>tasks.filter(t=>t.weekly?at(t.date).getDay()===d.getDay()&&t.date<=iso(d):t.date===iso(d));
 const kind=l=>({'Лек':'lk','Сем':'sm','Практ':'pr'}[l.disciplineType]||'');
-const lessonHtml=(l,n,now)=>`<div class="it ${kind(l)}${n?' new':''}${now?' now':''}"><div class=tm>${l.timeIn}<br><span>${l.timeOut}</span></div><div class=bd><b>${esc(l.discipline)}</b> <i>${esc(l.disciplineType)}</i>${n?' <u>изменено</u>':''}<div class=mu>${esc(l.classroom)} · ${esc(teacher(l))}</div></div></div>`;
-const taskHtml=t=>`<div class="it me"><div class=tm>${t.time||'•'}</div><div class=bd><b>${esc(t.title)}</b>${t.weekly?' <i>каждую неделю</i>':''}</div><button class=x data-id="${t.id}">✕</button></div>`;
+const lessonHtml=(l,n,now)=>`<div class="it ${kind(l)}${n?' new':''}${now?' now':''}"><div class=ic>${l.lessonNumber}<small>пара</small></div><div class=bd><b>${esc(l.discipline)}</b>${n?'<u>изменено</u>':''}<div class=cc><span>${l.timeIn}–${l.timeOut}</span><span>${esc(l.classroom)}</span><span>${esc(l.disciplineType)}</span></div><div class=mu>${esc(teacher(l))}</div></div></div>`;
+const taskHtml=t=>`<div class="it me"><div class=ic>♡</div><div class=bd><b>${esc(t.title)}</b><div class=cc><span>${t.time||'весь день'}</span>${t.weekly?'<span>каждую неделю</span>':''}</div></div><button class=x data-id="${t.id}">✕</button></div>`;
+const WD=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+function dayItems(d,p,cs,now,tnow){
+  return [...lessonsOn(d,p).map(l=>({k:l.timeIn,h:lessonHtml(l,cs.has(l.idSchedule),iso(d)===now&&l.timeIn<=tnow&&tnow<l.timeOut)})),...tasksOn(d).map(t=>({k:t.time||'00:00',h:taskHtml(t)}))].sort((a,b)=>a.k.localeCompare(b.k));
+}
 function render(){
+  week=monday(sel);
   const p=parity(week),end=new Date(week);end.setDate(end.getDate()+6);
-  const f=d=>d.toLocaleDateString('ru',{day:'numeric',month:'short'}),now=iso(new Date()),tnow=new Date().toTimeString().slice(0,5);
-  $('#wk').innerHTML=`<b>${f(week)} – ${f(end)}</b><small>${p===2?'чётная':'нечётная'} неделя</small>`;
+  const f=d=>d.toLocaleDateString('ru',{day:'numeric',month:'short'}),now=iso(new Date()),tnow=new Date().toTimeString().slice(0,5),si=iso(sel);
+  $('#wk').innerHTML=`${f(week)} – ${f(end)}<small>${p===2?'чётная':'нечётная'} неделя</small>`;
   const cs=new Set(changes?changes.ids:[]),nch=changes?changes.ids.length+changes.removed:0;
   $('#bn').innerHTML=nch?`<div class=bn>Расписание обновилось: изменено ${changes.ids.length}, убрано ${changes.removed} <button id=ok>Понятно</button></div>`:'';
   if(nch)$('#ok').onclick=()=>{changes=null;save('changes',null);render()};
-  let h='';
+  let st='',h='';
   for(let i=0;i<7;i++){
     const d=new Date(week);d.setDate(d.getDate()+i);
-    const its=[...lessonsOn(d,p).map(l=>({k:l.timeIn,h:lessonHtml(l,cs.has(l.idSchedule),iso(d)===now&&l.timeIn<=tnow&&tnow<l.timeOut)})),...tasksOn(d).map(t=>({k:t.time||'00:00',h:taskHtml(t)}))].sort((a,b)=>a.k.localeCompare(b.k));
-    if(i===6&&!its.length)continue;
-    h+=`<section class="day${iso(d)===now?' t':''}"><h3>${DN[d.getDay()]}<span>${f(d)}</span></h3>${its.map(x=>x.h).join('')||'<div class=free>Свободно</div>'}</section>`;
+    const its=dayItems(d,p,cs,now,tnow),di=iso(d);
+    st+=`<button class="dy${di===si?' on':''}${di===now?' td':''}" data-d="${di}"><small>${WD[d.getDay()]}</small><b>${d.getDate()}</b><i>${'•'.repeat(Math.min(its.length,3))}</i></button>`;
+    if(mode==='day'&&di!==si)continue;
+    if(mode==='week'&&i===6&&!its.length)continue;
+    h+=`<section class="day${di===now?' t':''}"><h3>${DN[d.getDay()]}<span>${f(d)}</span></h3>${its.map(x=>x.h).join('')||'<div class=free>свободно</div>'}</section>`;
   }
+  $('#strip').innerHTML=st;
+  $('#md').innerHTML=`<button data-m=day class="${mode==='day'?'on':''}">день</button><button data-m=week class="${mode==='week'?'on':''}">неделя</button>`;
   $('#days').innerHTML=h;
   const upd=updated&&!isNaN(new Date(updated))?new Date(updated):null,off=navigator.onLine?'':' · офлайн';
   $('#ft').textContent=checked?'Проверено: '+new Date(checked).toLocaleString('ru',{dateStyle:'short',timeStyle:'short'})+(upd?' · данные от '+upd.toLocaleDateString('ru'):'')+off:upd?'Данные от '+upd.toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'})+off:'Расписание не загружено: открой приложение с интернетом';
@@ -101,13 +139,15 @@ async function refresh(){
   }catch(e){}
   render();
 }
-const shift=n=>{week=new Date(week);week.setDate(week.getDate()+n);render()};
+const shift=n=>{sel=new Date(sel);sel.setDate(sel.getDate()+n);render()};
 $('#prev').onclick=()=>shift(-7);$('#next').onclick=()=>shift(7);
-$('#today').onclick=()=>{week=monday(new Date());render()};$('#ref').onclick=refresh;
-$('#add').onclick=()=>{$('#dt').value=iso(new Date());$('#dlg').showModal()};
+$('#today').onclick=()=>{sel=new Date();sel.setHours(12,0,0,0);render()};$('#ref').onclick=refresh;
+$('#add').onclick=()=>{$('#dt').value=iso(sel);$('#dlg').showModal()};
 $('#cn').onclick=()=>$('#dlg').close();
 $('#sv').onclick=()=>{const title=$('#tt').value.trim(),date=$('#dt').value;if(!title||!date)return;tasks.push({id:Date.now(),title,date,time:$('#tm').value,weekly:$('#wl').checked});save('tasks',tasks);$('#tt').value='';$('#dlg').close();render()};
 $('#days').onclick=e=>{const b=e.target.closest('.x');if(b&&confirm('Удалить дело?')){tasks=tasks.filter(t=>String(t.id)!==b.dataset.id);save('tasks',tasks);render()}};
+$('#strip').onclick=e=>{const b=e.target.closest('[data-d]');if(b){sel=at(b.dataset.d);render()}};
+$('#md').onclick=e=>{const b=e.target.closest('[data-m]');if(b){mode=b.dataset.m;save('mode',mode);render()}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 addEventListener('online',refresh);
 if(location.protocol!=='file:')setInterval(()=>{if(!document.hidden&&navigator.onLine)refresh()},15*60*1000);
