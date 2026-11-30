@@ -121,7 +121,7 @@ html[data-t=dark] #hws{background:#cbc4bc;color:#25262a}html[data-t=dark] #hwn{c
 <p style="display:flex;gap:8px;justify-content:flex-end"><button id=hwc>Отмена</button><button id=hws>Сохранить</button></p></dialog>
 <script src="data/schedule.js"></script><script>
 // Адрес общей базы домашки (Firebase Realtime Database), например: 'https://имя-default-rtdb.europe-west1.firebasedatabase.app'
-const HW_URL='https://meow-3cafa-default-rtdb.firebaseio.com';
+const HW_URL='https://meow-3cafa-default-rtdb.europe-west1.firebasedatabase.app';
 const $=s=>document.querySelector(s),D=864e5,DN=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const at=s=>new Date(s+'T12:00:00');
