@@ -53,6 +53,7 @@ function applyLooks(){
   for(const k in src)r.setProperty('--c-'+k,ctyp[k]||src[k]);
   r.setProperty('--bblur',bblur+'px');r.setProperty('--bbri',bbri+'%');
   r.setProperty('--dbgi',dbgs==='own'&&/^data:image\//.test(ownBg)?'url("'+ownBg+'")':(DBGS[dbgs]&&DBGS[dbgs].g)||'none');
+  document.documentElement.dataset.dbg=dbgs!=='flat'&&dbgs!=='own'?'y':(dbgs==='own'&&/^data:image\//.test(ownBg)?'y':'');
   r.setProperty('--dac',dacc);
   document.documentElement.dataset.anim=animL;
 }
@@ -125,6 +126,7 @@ html:not([data-t=dark]) header{position:relative;background:transparent;-webkit-
 html:not([data-t=dark]) .dy:not(.on){background:#ffffff73}
 html:not([data-t=dark]) #ft{text-shadow:0 0 6px #fff}
 html[data-t=dark] body{background:transparent}
+html[data-t=dark][data-dbg=y]::after{content:"";position:fixed;z-index:-1;inset:0;background:#00000040;pointer-events:none}
 html[data-t=dark]{color-scheme:dark;--pk:var(--dac,#cbc4bc);--pk2:color-mix(in srgb,var(--dac,#cbc4bc) 50%,#25262a);--bg:#25262a;--tx:#dad5d1;--mu:color-mix(in srgb,var(--dac,#cbc4bc) 50%,#25262a);--deep:var(--dac,#cbc4bc)}
 html[data-t=dark] ::selection{background:var(--dac);color:#25262a}
 html[data-t=dark] button{background:#2f3035;color:#cbc4bc}
