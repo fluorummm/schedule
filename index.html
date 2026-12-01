@@ -89,6 +89,11 @@ button:active{transform:scale(.96)}
 main{padding:6px 12px;display:grid;gap:var(--mg,16px);max-width:640px;margin:auto;touch-action:pan-y}
 dialog[open]{animation:dlg .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes dlg{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1;transform:none}}
+#abd[open]{animation:abdlg .34s cubic-bezier(.34,1.56,.64,1)}
+@keyframes abdlg{from{opacity:0;transform:scale(.78) translateY(16px)}to{opacity:1;transform:none}}
+.it.lp{transform:scale(.965);filter:brightness(.97)}
+.amr{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;margin:var(--itm,8px) 0;border-radius:calc(var(--rad,22px)*.7);background:color-mix(in srgb,var(--c-sf,#fdfbfc) var(--cop,100%),transparent);font-size:13px;color:var(--mu)}
+.amr b{color:var(--tx)}.amr.now{border:1px solid var(--ac2,#f3bdd2)}
 .it{transition:transform .15s ease,background .3s}
 .it:active{transform:scale(.985)}
 @media (hover:hover){.it:hover{transform:translateY(-1px)}}
@@ -357,7 +362,9 @@ let abs=load('abs',{});
 const abVal=k=>{const a=abs[k];return typeof a==='string'?a:(a&&a.v)||''};
 // Часы неуваж. в месяце ym ('YYYY-MM') и всего за текущий семестр (по границам дат расписания)
 const absHours=ym=>{let n=0;for(const k in abs)if(abVal(k)==='n'&&k.slice(0,7)===ym)n+=2;return n};
-const absStats=()=>{let se=0;const s0=lessons.reduce((m,l)=>l.dateIn&&l.dateIn<m?l.dateIn:m,'9999'),s1=lessons.reduce((m,l)=>l.dateOut>m?l.dateOut:m,'');
+const absRange=()=>[lessons.reduce((m,l)=>l.dateIn&&l.dateIn<m?l.dateIn:m,'9999'),lessons.reduce((m,l)=>l.dateOut>m?l.dateOut:m,'')];
+const absExc=ym=>{let n=0;for(const k in abs)if(abVal(k)==='u'&&k.slice(0,7)===ym)n+=2;return n};
+const absStats=()=>{let se=0;const[s0,s1]=absRange();
   for(const k in abs){if(!abVal(k))continue;const d=k.slice(0,10);if(d>=s0&&d<=s1)se+=2}
   return{mo:absHours(iso(new Date()).slice(0,7)),se}};
 const hh=t=>{let h=5381;for(const c of String(t))h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
@@ -458,6 +465,12 @@ function absView(){
   const st=absStats(),byM={};
   for(const k in abs){const v=abVal(k);if(!v)continue;const d=k.slice(0,10);(byM[d.slice(0,7)]=byM[d.slice(0,7)]||[]).push({d,k,v})}
   const head=`<div class=prg><div><b>${st.mo}/20 ч</b><small>неуваж. в этом месяце</small></div><div><b>${st.se}/72 ч</b><small>всего за семестр</small></div></div>`;
+  // Сводка по всем месяцам семестра, включая прошлые без записей
+  const[s0,s1]=absRange(),nowM=iso(new Date()).slice(0,7),months=[];
+  {let y=+s0.slice(0,4),mo=+s0.slice(5,7);while(s0!=='9999'&&s1){const ym=`${y}-${String(mo).padStart(2,'0')}`;if(ym>s1.slice(0,7))break;months.push(ym);if(++mo>12){mo=1;y++}}}
+  let mout='';
+  for(const m of months){const nh=absHours(m),uh=absExc(m);
+    mout+=`<div class="amr${m===nowM?' now':''}"><b>${at(m+'-15').toLocaleDateString('ru',{month:'long'})}</b><span>${nh||uh?`неуваж. ${nh} ч · уваж. ${uh} ч`:'пропусков нет'}</span></div>`}
   let out='';
   for(const m of Object.keys(byM).sort().reverse()){
     let uh=0;for(const x of byM[m])if(x.v==='u')uh+=2;
@@ -465,7 +478,7 @@ function absView(){
     out+=`<section class=day><h3>${mn}<span>неуваж. ${absHours(m)} ч · уваж. ${uh} ч</span></h3>`+
       byM[m].sort((a,b)=>a.d.localeCompare(b.d)).map(x=>`<div class="it me"><div class="ic ${x.v}">${x.v==='u'?'у':'н'}</div><div class=bd><b>${esc(abs[x.k].n||'пара')}</b><div class=cc><span>${at(x.d).toLocaleDateString('ru',{day:'numeric',month:'short'})}${abs[x.k].t?' · '+esc(abs[x.k].t):''}</span><span class=ty>${x.v==='u'?'уваж.':'неуваж.'}</span></div></div><button class=x data-ak="${esc(x.k)}">✕</button></div>`).join('')+'</section>';
   }
-  return head+(out||'<div class=free><span>пропусков нет ♡</span></div>');
+  return head+mout+(out||'<div class=free><span>пропусков нет ♡</span></div>');
 }
 const taskHtml=t=>`<div class="it me"><div class=ic>♡</div><div class=bd><b>${esc(t.title)}</b><div class=cc><span>${t.time||'весь день'}</span>${t.weekly?'<span>каждую неделю</span>':''}</div></div><button class=x data-id="${t.id}">✕</button></div>`;
 const WD=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
@@ -554,15 +567,16 @@ const ddays=()=>$('#days');
 let lpT=0;
 document.addEventListener('touchstart',e=>{sk=e.touches.length!==1||!!(e.target.closest&&e.target.closest('dialog'));if(!sk){sx=e.touches[0].clientX;sy=e.touches[0].clientY;drag=0}
   clearTimeout(lpT);const it=e.target.closest&&e.target.closest('.it'),ab=it&&!e.target.closest('a')&&it.querySelector('.ab');
-  if(ab)lpT=setTimeout(()=>{drag=2;if(navigator.vibrate)navigator.vibrate(10);abOpen(ab)},520)},{passive:true});
+  if(ab)lpT=setTimeout(()=>{drag=2;it.classList.remove('lp');if(navigator.vibrate)navigator.vibrate(10);abOpen(ab)},520);
+  if(ab)setTimeout(()=>{if(lpT&&it.isConnected)it.classList.add('lp')},120)},{passive:true});
 document.addEventListener('touchmove',e=>{
   const t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;
-  if(Math.abs(dx)>10||Math.abs(dy)>10)clearTimeout(lpT);
+  if(Math.abs(dx)>10||Math.abs(dy)>10){clearTimeout(lpT);lpT=0;document.querySelectorAll('.it.lp').forEach(x=>x.classList.remove('lp'))}
   if(sk||drag===2||mode==='hw'||mode==='abs')return;
   if(drag===0&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.6)drag=1;
   if(drag===1){const m=ddays();m.classList.remove('sh');m.style.transition='none';m.style.transform=`translateX(${dx*.55}px)`;m.style.opacity=Math.max(.45,1-Math.abs(dx)/600)}
 },{passive:true});
-document.addEventListener('touchend',e=>{clearTimeout(lpT);
+document.addEventListener('touchend',e=>{clearTimeout(lpT);lpT=0;document.querySelectorAll('.it.lp').forEach(x=>x.classList.remove('lp'));
   if(drag!==1){if(sk||document.querySelector('dialog[open]'))return;
     const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
     if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)shift((dx<0?1:-1)*(mode==='week'?7:1),true);return}
@@ -575,7 +589,7 @@ document.addEventListener('touchend',e=>{clearTimeout(lpT);
       requestAnimationFrame(()=>{m2.style.transition='transform .24s cubic-bezier(.2,.8,.2,1),opacity .24s ease';m2.style.transform='';m2.style.opacity='';setTimeout(()=>{m2.style.transition='';drag=0},260)})},170);
   }else{m.style.transform='';m.style.opacity='';setTimeout(()=>{m.style.transition='';drag=0},230)}
 },{passive:true});
-document.addEventListener('touchcancel',()=>clearTimeout(lpT),{passive:true});
+document.addEventListener('touchcancel',()=>{clearTimeout(lpT);lpT=0;document.querySelectorAll('.it.lp').forEach(x=>x.classList.remove('lp'))},{passive:true});
 document.addEventListener('contextmenu',e=>{const it=e.target.closest&&e.target.closest('#days .it');if(it&&!e.target.closest('a'))e.preventDefault()});
 $('#sv').onclick=()=>{const title=$('#tt').value.trim(),date=$('#dt').value;if(!title||!date)return;tasks.push({id:Date.now(),title,date,time:$('#tm').value,weekly:$('#wl').checked});save('tasks',tasks);$('#tt').value='';$('#dlg').close();render();const a=$('#add').getBoundingClientRect();hearts(a.left+30,a.top,10,false)};
 let hwCur='',abCur='',abInf={},rtm=0;
