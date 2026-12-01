@@ -469,7 +469,7 @@ function absView(){
   const[s0,s1]=absRange(),nowM=iso(new Date()).slice(0,7),months=[];
   {let y=+s0.slice(0,4),mo=+s0.slice(5,7);while(s0!=='9999'&&s1){const ym=`${y}-${String(mo).padStart(2,'0')}`;if(ym>s1.slice(0,7))break;months.push(ym);if(++mo>12){mo=1;y++}}}
   let mout='';
-  for(const m of months){const nh=absHours(m),uh=absExc(m);if(!nh&&!uh&&m<nowM)continue;
+  for(const m of months){const nh=absHours(m),uh=absExc(m);
     mout+=`<div class="amr${m===nowM?' now':''}"><b>${at(m+'-15').toLocaleDateString('ru',{month:'long'})}</b><span>${nh||uh?`неуваж. ${nh} ч · уваж. ${uh} ч`:'пропусков нет'}</span></div>`}
   let out='';
   for(const m of Object.keys(byM).sort().reverse()){
