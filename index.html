@@ -463,7 +463,7 @@ function absView(){
     let uh=0;for(const x of byM[m])if(x.v==='u')uh+=2;
     const mn=at(byM[m][0].d).toLocaleDateString('ru',{month:'long',year:'numeric'});
     out+=`<section class=day><h3>${mn}<span>неуваж. ${absHours(m)} ч · уваж. ${uh} ч</span></h3>`+
-      byM[m].sort((a,b)=>a.d.localeCompare(b.d)).map(x=>`<div class="it me"><div class="ic ${x.v}">${x.v==='u'?'у':'н'}</div><div class=bd><b>${esc(abs[x.k].n||'пара')}</b><div class=cc><span>${at(x.d).toLocaleDateString('ru',{day:'numeric',month:'short'})}${abs[x.k].t?' · '+abs[x.k].t:''}</span><span class=ty>${x.v==='u'?'уваж.':'неуваж.'}</span></div></div><button class=x data-ak="${x.k}">✕</button></div>`).join('')+'</section>';
+      byM[m].sort((a,b)=>a.d.localeCompare(b.d)).map(x=>`<div class="it me"><div class="ic ${x.v}">${x.v==='u'?'у':'н'}</div><div class=bd><b>${esc(abs[x.k].n||'пара')}</b><div class=cc><span>${at(x.d).toLocaleDateString('ru',{day:'numeric',month:'short'})}${abs[x.k].t?' · '+esc(abs[x.k].t):''}</span><span class=ty>${x.v==='u'?'уваж.':'неуваж.'}</span></div></div><button class=x data-ak="${esc(x.k)}">✕</button></div>`).join('')+'</section>';
   }
   return head+(out||'<div class=free><span>пропусков нет ♡</span></div>');
 }
@@ -553,12 +553,12 @@ let sx=0,sy=0,sk=true,drag=0;
 const ddays=()=>$('#days');
 let lpT=0;
 document.addEventListener('touchstart',e=>{sk=e.touches.length!==1||!!(e.target.closest&&e.target.closest('dialog'));if(!sk){sx=e.touches[0].clientX;sy=e.touches[0].clientY;drag=0}
-  clearTimeout(lpT);const it=e.target.closest&&e.target.closest('.it'),ab=it&&it.querySelector('.ab');
+  clearTimeout(lpT);const it=e.target.closest&&e.target.closest('.it'),ab=it&&!e.target.closest('a')&&it.querySelector('.ab');
   if(ab)lpT=setTimeout(()=>{drag=2;if(navigator.vibrate)navigator.vibrate(10);abOpen(ab)},520)},{passive:true});
 document.addEventListener('touchmove',e=>{
-  if(sk||drag===2||mode==='hw'||mode==='abs')return;
   const t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;
   if(Math.abs(dx)>10||Math.abs(dy)>10)clearTimeout(lpT);
+  if(sk||drag===2||mode==='hw'||mode==='abs')return;
   if(drag===0&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.6)drag=1;
   if(drag===1){const m=ddays();m.classList.remove('sh');m.style.transition='none';m.style.transform=`translateX(${dx*.55}px)`;m.style.opacity=Math.max(.45,1-Math.abs(dx)/600)}
 },{passive:true});
@@ -576,7 +576,7 @@ document.addEventListener('touchend',e=>{clearTimeout(lpT);
   }else{m.style.transform='';m.style.opacity='';setTimeout(()=>{m.style.transition='';drag=0},230)}
 },{passive:true});
 document.addEventListener('touchcancel',()=>clearTimeout(lpT),{passive:true});
-document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#days .it'))e.preventDefault()});
+document.addEventListener('contextmenu',e=>{const it=e.target.closest&&e.target.closest('#days .it');if(it&&!e.target.closest('a'))e.preventDefault()});
 $('#sv').onclick=()=>{const title=$('#tt').value.trim(),date=$('#dt').value;if(!title||!date)return;tasks.push({id:Date.now(),title,date,time:$('#tm').value,weekly:$('#wl').checked});save('tasks',tasks);$('#tt').value='';$('#dlg').close();render();const a=$('#add').getBoundingClientRect();hearts(a.left+30,a.top,10,false)};
 let hwCur='',abCur='',abInf={},rtm=0;
 const abOpen=el=>{abCur=el.dataset.k;abInf={n:el.dataset.n,t:el.dataset.t};$('#abt').textContent=abInf.n;$('#abm').textContent=new Date(el.dataset.d+'T12:00:00').toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'long'});$('#abd').showModal()};
