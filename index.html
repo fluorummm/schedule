@@ -354,7 +354,11 @@ let sel=new Date(),mode=load('mode','day');sel.setHours(12,0,0,0);
 let hw=load('hw',{}),pend=load('hwp',{});
 // Пропуски: abs[k] = 'u' (уваж.) | 'n' (неуваж.), 1 пара = 2 часа
 let abs=load('abs',{});
-const absStats=()=>{let mo=0,se=0;const m0=iso(new Date()).slice(0,7);for(const k in abs){const v=abs[k];if(!v)continue;se+=2;if(v==='n'&&k.slice(0,7)===m0)mo+=2}return{mo,se}};
+// Часы неуваж. в месяце ym ('YYYY-MM') и всего за текущий семестр (по границам дат расписания)
+const absHours=ym=>{let n=0;for(const k in abs)if(abs[k]==='n'&&k.slice(0,7)===ym)n+=2;return n};
+const absStats=()=>{let se=0;const s0=lessons.reduce((m,l)=>l.dateIn&&l.dateIn<m?l.dateIn:m,'9999'),s1=lessons.reduce((m,l)=>l.dateOut>m?l.dateOut:m,'');
+  for(const k in abs){const v=abs[k];if(!v)continue;const d=k.slice(0,10);if(d>=s0&&d<=s1)se+=2}
+  return{mo:absHours(iso(new Date()).slice(0,7)),se}};
 const hh=t=>{let h=5381;for(const c of String(t))h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
 const hwKey=(date,l)=>date+'_'+l.timeIn.replace(':','')+'_'+hh(l.discipline);
 const hwGet=k=>(k in pend?pend[k]:hw[k])||null;
@@ -429,7 +433,7 @@ const lnk=s=>esc(s).replace(/\b(?:https?:\/\/|www\.)[^\s<]+/g,m=>{
 // «Сделано» хранится только на этом устройстве; привязано к версии текста (если текст поменяли — галочка сбрасывается)
 let done=load('hwdone',{}),lastVk='';
 const isDone=(k,v)=>!!v&&done[k]===v.ts;
-const abHtml=(l,date)=>{const k=hwKey(date,l),a=abs[k];return `<div class="ab${a?' '+a:''}" data-k="${k}" data-d="${date}" data-n="${esc(l.discipline)}">${a==='u'?'пропуск · уваж.':a==='n'?'пропуск · неуваж.':'+ пропуск'}</div>`};
+const abHtml=(l,date)=>{const k=hwKey(date,l),a=abs[k]==='u'||abs[k]==='n'?abs[k]:'';return `<div class="ab${a?' '+a:''}" data-k="${k}" data-d="${date}" data-n="${esc(l.discipline)}">${a==='u'?'пропуск · уваж.':a==='n'?'пропуск · неуваж.':'+ пропуск'}</div>`};
 const hwHtml=(l,date)=>{const k=hwKey(date,l),v=hwGet(k);return `<div class="hw${v?' has':''}${isDone(k,v)?' done':''}" data-k="${k}" data-n="${esc(l.discipline)}" data-d="${date}">${v?`<span class=ck data-k="${k}" role=checkbox aria-checked="${isDone(k,v)}" aria-label="Сделано">✓</span><span class=ht><em>дз</em><span class=tx>${lnk(v.text)}</span></span>`:'+ домашка'}</div>`};
 // Вся домашка: с сегодняшнего дня на 4 недели вперёд + невыполненное за последние 7 дней
 function hwList(cs){
@@ -553,9 +557,11 @@ document.addEventListener('touchend',e=>{
 },{passive:true});
 $('#sv').onclick=()=>{const title=$('#tt').value.trim(),date=$('#dt').value;if(!title||!date)return;tasks.push({id:Date.now(),title,date,time:$('#tm').value,weekly:$('#wl').checked});save('tasks',tasks);$('#tt').value='';$('#dlg').close();render();const a=$('#add').getBoundingClientRect();hearts(a.left+30,a.top,10,false)};
 let hwCur='',abCur='',rtm=0;
-const abSet=v=>{if(v)abs[abCur]=v;else delete abs[abCur];save('abs',abs);$('#abd').close();const st=absStats();render();
-  if(st.mo>20)toast('лимит неуваж. пропусков в этом месяце превышен: '+st.mo+'/20 ч');
-  else if(st.se>72)toast('семестровый лимит пропусков превышен: '+st.se+'/72 ч')};
+const abSet=v=>{if(v)abs[abCur]=v;else delete abs[abCur];save('abs',abs);$('#abd').close();render();
+  const mh=absHours(abCur.slice(0,7)),se=absStats().se,w=[];
+  if(mh>20)w.push('лимит неуваж. пропусков в этом месяце превышен: '+mh+'/20 ч');
+  if(se>72)w.push('семестровый лимит пропусков превышен: '+se+'/72 ч');
+  if(w.length)toast(w.join(' · '))};
 $('#abu').onclick=()=>abSet('u');$('#abn').onclick=()=>abSet('n');$('#abx').onclick=()=>abSet('');
 $('#days').onclick=e=>{
   if(e.target.closest('a'))return;
