@@ -91,7 +91,8 @@ dialog[open]{animation:dlg .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes dlg{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1;transform:none}}
 #abd[open]{animation:abdlg .34s cubic-bezier(.34,1.56,.64,1)}
 @keyframes abdlg{from{opacity:0;transform:scale(.78) translateY(16px)}to{opacity:1;transform:none}}
-.it.lp{transform:scale(.965);filter:brightness(.97)}
+.it.lp,.amr.lp{transform:scale(.965);filter:brightness(.97)}
+.amr{cursor:pointer;transition:transform .15s ease}
 .amr{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;margin:var(--itm,8px) 0;border-radius:calc(var(--rad,22px)*.7);background:color-mix(in srgb,var(--c-sf,#fdfbfc) var(--cop,100%),transparent);font-size:13px;color:var(--mu)}
 .amr b{color:var(--tx)}.amr.now{border:1px solid var(--ac2,#f3bdd2)}
 .it{transition:transform .15s ease,background .3s}
@@ -340,6 +341,10 @@ html[data-t=dark] #nxt{background:#2f3035;color:var(--deep)}
 <dialog id=abd><b id=abt>Пропуск</b><p id=abm></p>
 <p class=sdn>1 пара = 2 часа. По неуважительной причине можно до 20 ч в месяц, всего за семестр до 72 ч.</p>
 <p style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button id=abx>не пропускал</button><button id=abu>уважительная</button><button id=abn>неуважительная</button></p></dialog>
+<dialog id=abmd><b id=abmt>Месяц</b>
+<p class=sdn>Часы пропусков за месяц вручную — например, если отмечать каждую пару лень. Суммируются с отметками по парам.</p>
+<p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label style="flex:1;min-width:120px">уваж., ч <input id=abmu type=number min=0 max=200 inputmode=numeric style="width:100%;margin-top:4px"></label><label style="flex:1;min-width:120px">неуваж., ч <input id=abmn type=number min=0 max=200 inputmode=numeric style="width:100%;margin-top:4px"></label></p>
+<p style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button id=abmc>отмена</button><button id=abmx>убрать</button><button id=abms>сохранить</button></p></dialog>
 <script src="data/schedule.js"></script><script>
 // Адрес общей базы домашки (Firebase Realtime Database), например: 'https://имя-default-rtdb.europe-west1.firebasedatabase.app'
 const HW_URL='https://meow-3cafa-default-rtdb.europe-west1.firebasedatabase.app';
@@ -360,12 +365,15 @@ let hw=load('hw',{}),pend=load('hwp',{});
 // Пропуски: abs[k] = {v:'u'|'n', n: название пары, t: время} — только на этом устройстве. 1 пара = 2 часа
 let abs=load('abs',{});
 const abVal=k=>{const a=abs[k];return typeof a==='string'?a:(a&&a.v)||''};
+// Ручные часы пропусков за месяц: absm[ym] = {u: часы, n: часы}
+let absm=load('absm',{});
 // Часы неуваж. в месяце ym ('YYYY-MM') и всего за текущий семестр (по границам дат расписания)
-const absHours=ym=>{let n=0;for(const k in abs)if(abVal(k)==='n'&&k.slice(0,7)===ym)n+=2;return n};
+const absHours=ym=>{let n=(absm[ym]&&absm[ym].n)||0;for(const k in abs)if(abVal(k)==='n'&&k.slice(0,7)===ym)n+=2;return n};
 const absRange=()=>[lessons.reduce((m,l)=>l.dateIn&&l.dateIn<m?l.dateIn:m,'9999'),lessons.reduce((m,l)=>l.dateOut>m?l.dateOut:m,'')];
-const absExc=ym=>{let n=0;for(const k in abs)if(abVal(k)==='u'&&k.slice(0,7)===ym)n+=2;return n};
+const absExc=ym=>{let n=(absm[ym]&&absm[ym].u)||0;for(const k in abs)if(abVal(k)==='u'&&k.slice(0,7)===ym)n+=2;return n};
 const absStats=()=>{let se=0;const[s0,s1]=absRange();
   for(const k in abs){if(!abVal(k))continue;const d=k.slice(0,10);if(d>=s0&&d<=s1)se+=2}
+  for(const m in absm){if(m>=s0.slice(0,7)&&m<=s1.slice(0,7))se+=((absm[m].u||0)+(absm[m].n||0))}
   return{mo:absHours(iso(new Date()).slice(0,7)),se}};
 const hh=t=>{let h=5381;for(const c of String(t))h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
 const hwKey=(date,l)=>date+'_'+l.timeIn.replace(':','')+'_'+hh(l.discipline);
@@ -470,7 +478,7 @@ function absView(){
   {let y=+s0.slice(0,4),mo=+s0.slice(5,7);while(s0!=='9999'&&s1){const ym=`${y}-${String(mo).padStart(2,'0')}`;if(ym>s1.slice(0,7))break;months.push(ym);if(++mo>12){mo=1;y++}}}
   let mout='';
   for(const m of months){const nh=absHours(m),uh=absExc(m);
-    mout+=`<div class="amr${m===nowM?' now':''}"><b>${at(m+'-15').toLocaleDateString('ru',{month:'long'})}</b><span>${nh||uh?`неуваж. ${nh} ч · уваж. ${uh} ч`:'пропусков нет'}</span></div>`}
+    mout+=`<div class="amr${m===nowM?' now':''}" data-m="${m}"><b>${at(m+'-15').toLocaleDateString('ru',{month:'long'})}</b><span>${nh||uh?`неуваж. ${nh} ч · уваж. ${uh} ч`:'пропусков нет'}</span></div>`}
   let out='';
   for(const m of Object.keys(byM).sort().reverse()){
     let uh=0;for(const x of byM[m])if(x.v==='u')uh+=2;
@@ -566,17 +574,17 @@ let sx=0,sy=0,sk=true,drag=0;
 const ddays=()=>$('#days');
 let lpT=0;
 document.addEventListener('touchstart',e=>{sk=e.touches.length!==1||!!(e.target.closest&&e.target.closest('dialog'));if(!sk){sx=e.touches[0].clientX;sy=e.touches[0].clientY;drag=0}
-  clearTimeout(lpT);const it=e.target.closest&&e.target.closest('.it'),ab=it&&!e.target.closest('a')&&it.querySelector('.ab');
-  if(ab)lpT=setTimeout(()=>{drag=2;it.classList.remove('lp');if(navigator.vibrate)navigator.vibrate(10);abOpen(ab)},520);
+  clearTimeout(lpT);const it=e.target.closest&&(e.target.closest('.it')||e.target.closest('.amr')),ab=it&&!e.target.closest('a')&&(it.matches('.it')?it.querySelector('.ab'):it);
+  if(ab)lpT=setTimeout(()=>{drag=2;it.classList.remove('lp');if(navigator.vibrate)navigator.vibrate(10);it.matches('.amr')?abmOpen(it.dataset.m):abOpen(ab)},520);
   if(ab)setTimeout(()=>{if(lpT&&it.isConnected)it.classList.add('lp')},120)},{passive:true});
 document.addEventListener('touchmove',e=>{
   const t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;
-  if(Math.abs(dx)>10||Math.abs(dy)>10){clearTimeout(lpT);lpT=0;document.querySelectorAll('.it.lp').forEach(x=>x.classList.remove('lp'))}
+  if(Math.abs(dx)>10||Math.abs(dy)>10){clearTimeout(lpT);lpT=0;document.querySelectorAll('.it.lp,.amr.lp').forEach(x=>x.classList.remove('lp'))}
   if(sk||drag===2||mode==='hw'||mode==='abs')return;
   if(drag===0&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.6)drag=1;
   if(drag===1){const m=ddays();m.classList.remove('sh');m.style.transition='none';m.style.transform=`translateX(${dx*.55}px)`;m.style.opacity=Math.max(.45,1-Math.abs(dx)/600)}
 },{passive:true});
-document.addEventListener('touchend',e=>{clearTimeout(lpT);lpT=0;document.querySelectorAll('.it.lp').forEach(x=>x.classList.remove('lp'));
+document.addEventListener('touchend',e=>{clearTimeout(lpT);lpT=0;document.querySelectorAll('.it.lp,.amr.lp').forEach(x=>x.classList.remove('lp'));
   if(drag!==1){if(sk||document.querySelector('dialog[open]'))return;
     const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
     if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)shift((dx<0?1:-1)*(mode==='week'?7:1),true);return}
@@ -589,8 +597,8 @@ document.addEventListener('touchend',e=>{clearTimeout(lpT);lpT=0;document.queryS
       requestAnimationFrame(()=>{m2.style.transition='transform .24s cubic-bezier(.2,.8,.2,1),opacity .24s ease';m2.style.transform='';m2.style.opacity='';setTimeout(()=>{m2.style.transition='';drag=0},260)})},170);
   }else{m.style.transform='';m.style.opacity='';setTimeout(()=>{m.style.transition='';drag=0},230)}
 },{passive:true});
-document.addEventListener('touchcancel',()=>{clearTimeout(lpT);lpT=0;document.querySelectorAll('.it.lp').forEach(x=>x.classList.remove('lp'))},{passive:true});
-document.addEventListener('contextmenu',e=>{const it=e.target.closest&&e.target.closest('#days .it');if(it&&!e.target.closest('a'))e.preventDefault()});
+document.addEventListener('touchcancel',()=>{clearTimeout(lpT);lpT=0;document.querySelectorAll('.it.lp,.amr.lp').forEach(x=>x.classList.remove('lp'))},{passive:true});
+document.addEventListener('contextmenu',e=>{const it=e.target.closest&&(e.target.closest('#days .it')||e.target.closest('.amr'));if(it&&!e.target.closest('a'))e.preventDefault()});
 $('#sv').onclick=()=>{const title=$('#tt').value.trim(),date=$('#dt').value;if(!title||!date)return;tasks.push({id:Date.now(),title,date,time:$('#tm').value,weekly:$('#wl').checked});save('tasks',tasks);$('#tt').value='';$('#dlg').close();render();const a=$('#add').getBoundingClientRect();hearts(a.left+30,a.top,10,false)};
 let hwCur='',abCur='',abInf={},rtm=0;
 const abOpen=el=>{abCur=el.dataset.k;abInf={n:el.dataset.n,t:el.dataset.t};$('#abt').textContent=abInf.n;$('#abm').textContent=new Date(el.dataset.d+'T12:00:00').toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'long'});$('#abd').showModal()};
@@ -600,6 +608,12 @@ const abSet=v=>{if(v)abs[abCur]={v,n:abInf.n,t:abInf.t};else delete abs[abCur];s
   if(se>72)w.push('семестровый лимит пропусков превышен: '+se+'/72 ч');
   if(w.length)toast(w.join(' · '))};
 $('#abu').onclick=()=>abSet('u');$('#abn').onclick=()=>abSet('n');$('#abx').onclick=()=>abSet('');
+let abmCur='';
+const abmOpen=m=>{abmCur=m;$('#abmt').textContent=at(m+'-15').toLocaleDateString('ru',{month:'long',year:'numeric'});const r=absm[m]||{};$('#abmu').value=r.u||'';$('#abmn').value=r.n||'';$('#abmd').showModal()};
+const abmSave=del=>{const u=del?0:Math.min(200,Math.max(0,+$('#abmu').value||0)),n=del?0:Math.min(200,Math.max(0,+$('#abmn').value||0));
+  if(u||n)absm[abmCur]={u,n};else delete absm[abmCur];save('absm',absm);$('#abmd').close();render();
+  const mh=absHours(abmCur),w=[];if(mh>20)w.push('лимит неуваж. пропусков в этом месяце превышен: '+mh+'/20 ч');if(absStats().se>72)w.push('семестровый лимит пропусков превышен: '+absStats().se+'/72 ч');if(w.length)toast(w.join(' · '))};
+$('#abms').onclick=()=>abmSave(false);$('#abmx').onclick=()=>abmSave(true);$('#abmc').onclick=()=>$('#abmd').close();
 $('#days').onclick=e=>{
   if(e.target.closest('a'))return;
   const c=e.target.closest('.ck');
@@ -607,6 +621,8 @@ $('#days').onclick=e=>{
     if(on){pop();if(vib&&navigator.vibrate)navigator.vibrate(18);const r=c.getBoundingClientRect(),dt=c.closest('.hw').dataset.d,dd=at(dt),ks=lessonsOn(dd,parity(monday(dd))).map(l=>hwKey(dt,l)).filter(x=>hwGet(x)),all=ks.length&&ks.every(x=>isDone(x,hwGet(x)));
       hearts(r.left+r.width/2,r.top+r.height/2,all?18:12,false);
       if(all){setTimeout(()=>hearts(innerWidth/2,innerHeight*.38,60,true),180);toast('вся домашка на этот день сделана ♡')}}}return}
+  const am=e.target.closest('.amr');
+  if(am){abmOpen(am.dataset.m);return}
   const ak=e.target.closest('[data-ak]');
   if(ak){delete abs[ak.dataset.ak];save('abs',abs);render();return}
   const a=e.target.closest('.ab');
@@ -823,7 +839,7 @@ $('#ntfc').onchange=async e=>{
   if(ntf)checkNtf();
 };
 // выгрузка/загрузка настроек
-const SETKEYS=['bg','bgc','acc','theme','mode','cop','dens','rad','fsz','ff','ctyp','dacc','dbg','bblur','bbri','fxs','anml','conf','snd','nxt','ntf','fx','tha','vib','hsun','abs'];
+const SETKEYS=['bg','bgc','acc','theme','mode','cop','dens','rad','fsz','ff','ctyp','dacc','dbg','bblur','bbri','fxs','anml','conf','snd','nxt','ntf','fx','tha','vib','hsun','abs','absm'];
 $('#exb').onclick=()=>{
   const o={};for(const k of SETKEYS){try{const v=localStorage.getItem(k);if(v!=null)o[k]=JSON.parse(v)}catch(e){}}
   const u=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'})),a=document.createElement('a');
