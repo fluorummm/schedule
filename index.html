@@ -32,7 +32,7 @@ function applyAcc(){const a=(ACC[accSel]||ACC.pink).c,r=document.documentElement
 const CT0={lk:'#fdecf2',sm:'#fef3ec',pr:'#fbf3f6',lc:'#fbf6ee',uz:'#f6f4f5',me:'#fdfbfc',nw:'#fefaec',hw:'#ffffff',sf:'#fdfbfc'};
 const CTD={lk:'#34343b',sm:'#38363a',pr:'#2d2e33',lc:'#363530',uz:'#2b2c30',me:'#2d2e33',nw:'#3a3730',hw:'#25262a',sf:'#2f3035'};
 const CTN={lk:'лекция',sm:'семинар',pr:'практика',lc:'ЛКОП',uz:'уч. занятие',me:'мои дела',nw:'изменённые'};
-const PRS={pud:{n:'клубничный пудинг',e:'🍓',bg:'rabbit',acc:'pink'},ice:{n:'мятный лед',e:'🌿',bg:'mint',acc:'mint'},skyp:{n:'небо',e:'☁️',bg:'sky',acc:'blue'},lav:{n:'лаванда',e:'💜',bg:'cotton',acc:'lilac'},pea:{n:'персиковый',e:'🍑',bg:'peach',acc:'pink'},gli:{n:'блёстки',e:'✨',bg:'glitter',acc:'lilac'}};
+const PRS={pud:{n:'клубничный пудинг',e:'🍓',bg:'rabbit',acc:'pink',dbg:'plum'},ice:{n:'мятный лед',e:'🌿',bg:'mint',acc:'mint',dbg:'forest'},skyp:{n:'небо',e:'☁️',bg:'sky',acc:'blue',dbg:'night'},lav:{n:'лаванда',e:'💜',bg:'cotton',acc:'lilac',dbg:'plum'},pea:{n:'персиковый',e:'🍑',bg:'peach',acc:'pink',dbg:'plum'},gli:{n:'блёстки',e:'✨',bg:'glitter',acc:'lilac',dbg:'night'}};
 const DACC={'#cbc4bc':'белый','#e6a9c1':'розовый','#a8c8e4':'голубой','#a2d4bc':'мятный','#c2b2e3':'лавандовый','#e8c9a0':'персиковый'};
 const DBGS={flat:{n:'просто тёмный'},night:{n:'ночь',g:'linear-gradient(160deg,#1c1e2e,#22232a 55%,#2b2233)'},plum:{n:'слива',g:'linear-gradient(160deg,#2b1f30,#26242c 55%,#331f28)'},forest:{n:'лес',g:'linear-gradient(160deg,#1c2a23,#22262a 55%,#1f2e34)'},own:{n:'своё фото'}};
 let cop=hl('cop',100),dens=hl('dens','mid'),rad=hl('rad',22),fsz=hl('fsz','m'),ff=hl('ff','choc'),
@@ -99,7 +99,9 @@ dialog[open]{animation:dlg .28s cubic-bezier(.2,.8,.2,1)}
 .abf.u{box-shadow:inset 0 0 0 1.5px #a5d5b0}.abf.n{box-shadow:inset 0 0 0 1.5px #e7b0b0}
 .abf span{font-size:12px;color:var(--mu)}.abf small{font-size:10px;color:var(--mu)}
 .abf .st{display:flex;align-items:center;justify-content:center;gap:10px;margin:7px 0 3px}
-.abf .st b{font-size:24px;color:var(--tx);min-width:36px}
+.abf .st b,.abf .st input{font-size:24px;color:var(--tx);min-width:36px}
+.abf .st input{width:58px;border:0;background:transparent;text-align:center;font-weight:700;padding:0;-moz-appearance:textfield}
+.abf .st input::-webkit-inner-spin-button,.abf .st input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .abf .st button{width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1;padding:0;color:#fff}
 .abf.u .st button{background:#a5d5b0}.abf.n .st button{background:#e7b0b0}
 html[data-t=dark] .abf{background:#2f3035}
@@ -359,8 +361,8 @@ html[data-t=dark] #nxt{background:#2f3035;color:var(--deep)}
 <dialog id=abmd><b id=abmt>Месяц</b>
 <p class=sdn>Часы пропусков за месяц вручную — суммируются с отметками по парам. 1 пара = 2 ч.</p>
 <div class=abm>
-<div class="abf u"><span>уваж. ♡</span><div class=st><button data-f=u data-s=-1>−</button><b id=abmu>0</b><button data-f=u data-s=1>+</button></div><small>часов</small></div>
-<div class="abf n"><span>неуваж.</span><div class=st><button data-f=n data-s=-1>−</button><b id=abmn>0</b><button data-f=n data-s=1>+</button></div><small>часов</small></div>
+<div class="abf u"><span>уваж. ♡</span><div class=st><button data-f=u data-s=-1>−</button><input id=abmu type=number min=0 max=200 inputmode=numeric value=0><button data-f=u data-s=1>+</button></div><small>часов</small></div>
+<div class="abf n"><span>неуваж.</span><div class=st><button data-f=n data-s=-1>−</button><input id=abmn type=number min=0 max=200 inputmode=numeric value=0><button data-f=n data-s=1>+</button></div><small>часов</small></div>
 </div>
 <p id=abminf class=sdn></p>
 <p style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button id=abmc>отмена</button><button id=abmx>убрать</button><button id=abms>сохранить ♡</button></p></dialog>
@@ -628,11 +630,11 @@ const abSet=v=>{if(v)abs[abCur]={v,n:abInf.n,t:abInf.t};else delete abs[abCur];s
   if(w.length)toast(w.join(' · '))};
 $('#abu').onclick=()=>abSet('u');$('#abn').onclick=()=>abSet('n');$('#abx').onclick=()=>abSet('');
 let abmCur='';
-const abmOpen=m=>{abmCur=m;$('#abmt').textContent=at(m+'-15').toLocaleDateString('ru',{month:'long',year:'numeric'});const r=absm[m]||{};$('#abmu').textContent=r.u||0;$('#abmn').textContent=r.n||0;
+const abmOpen=m=>{abmCur=m;$('#abmt').textContent=at(m+'-15').toLocaleDateString('ru',{month:'long',year:'numeric'});const r=absm[m]||{};$('#abmu').value=r.u||0;$('#abmn').value=r.n||0;
   $('#abminf').textContent=`осталось в этом месяце: ${Math.max(0,20-absHours(m))} ч неуваж. · за семестр ещё можно пропустить ${Math.max(0,Math.floor((72-absStats().se)/2))} пар`;
   $('#abmd').showModal()};
-$('#abmd').addEventListener('click',e=>{const b=e.target.closest('.st button');if(!b)return;const el=$('#abm'+b.dataset.f);el.textContent=Math.min(200,Math.max(0,(+el.textContent||0)+2*(+b.dataset.s)))});
-const abmSave=del=>{const u=del?0:Math.min(200,Math.max(0,+$('#abmu').textContent||0)),n=del?0:Math.min(200,Math.max(0,+$('#abmn').textContent||0));
+$('#abmd').addEventListener('click',e=>{const b=e.target.closest('.st button');if(!b)return;const el=$('#abm'+b.dataset.f);el.value=Math.min(200,Math.max(0,(+el.value||0)+2*(+b.dataset.s)))});
+const abmSave=del=>{const u=del?0:Math.min(200,Math.max(0,+$('#abmu').value||0)),n=del?0:Math.min(200,Math.max(0,+$('#abmn').value||0));
   if(u||n)absm[abmCur]={u,n};else delete absm[abmCur];save('absm',absm);$('#abmd').close();render();
   const mh=absHours(abmCur),w=[];if(mh>20)w.push('лимит неуваж. пропусков в этом месяце превышен: '+mh+'/20 ч');if(absStats().se>72)w.push('семестровый лимит пропусков превышен: '+absStats().se+'/72 ч');if(w.length)toast(w.join(' · '))};
 $('#abms').onclick=()=>abmSave(false);$('#abmx').onclick=()=>abmSave(true);$('#abmc').onclick=()=>$('#abmd').close();
@@ -881,7 +883,7 @@ $('#sb').onclick=()=>{renderSd();$('#sd').showModal()};
 $('#sdc').onclick=()=>$('#sd').close();
 $('#bgg').onclick=e=>{const b=e.target.closest('.bt');if(!b)return;bgSel=b.dataset.b;save('bg',bgSel);applyBg();renderSd()};
 $('#acr').onclick=e=>{const b=e.target.closest('.sw');if(!b)return;accSel=b.dataset.a;save('acc',accSel);applyAcc();renderSd()};
-$('#prs').onclick=e=>{const b=e.target.closest('.prb');if(!b)return;const pr=PRS[b.dataset.p];bgSel=pr.bg;accSel=pr.acc;save('bg',bgSel);save('acc',accSel);applyBg();applyAcc();renderSd()};
+$('#prs').onclick=e=>{const b=e.target.closest('.prb');if(!b)return;const pr=PRS[b.dataset.p];bgSel=pr.bg;accSel=pr.acc;dbgs=pr.dbg||'flat';save('bg',bgSel);save('acc',accSel);save('dbg',dbgs);applyBg();applyAcc();applyLooks();renderSd()};
 $('#bgup').onclick=()=>$('#bgf').click();
 $('#bgdel').onclick=()=>{ownBg='';try{localStorage.removeItem('bgc')}catch(e){}if(bgSel==='own'){bgSel='rabbit';save('bg',bgSel)}applyBg();renderSd()};
 $('#bgf').onchange=e=>{
